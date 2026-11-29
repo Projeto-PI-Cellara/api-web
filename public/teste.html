@@ -504,5 +504,73 @@
         }
     });
 
+      // No futuro, será colocado o fetch ao invés dessa variável
+    const respostaSetores = [
+        { setor: 'Setor A', valor: 4.5 },
+        { setor: 'Setor B', valor: 7.8 },
+        { setor: 'Setor C', valor: 9.6 },
+        { setor: 'Setor D', valor: 3.0 },
+        { setor: 'Setor E', valor: 14.6 }
+    ];
+
+    let labelsSetores = [];
+    let dadosSetores = [];
+    let coresBarras = [];
+
+    for (let i = 0; i < respostaSetores.length; i++) {
+        let item = respostaSetores[i];
+        labelsSetores.push(item.setor);
+        dadosSetores.push(item.valor);
+
+        if (item.valor > 10) {
+            coresBarras.push('rgba(239, 68, 68, 0.9)');
+        } else {
+            coresBarras.push('rgba(54, 90, 215, 0.85)');
+        }
+    }
+
+    const canvaBarra = document.getElementById('grafico_barras').getContext('2d');
+
+    const graficoBarras = new Chart(canvaBarra, {
+        type: 'bar',
+        data: {
+            labels: labelsSetores,
+            datasets: [
+                {
+                    type: 'bar',
+                    label: 'Bloqueamento Atual (%)',
+                    data: dadosSetores,
+                    backgroundColor: coresBarras,
+                    borderRadius: 4,
+                    barThickness: 45
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 15,
+                    ticks: {
+                        callback: function (value) {
+                            return value + '%';
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
 
 </script>

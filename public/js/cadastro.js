@@ -1,116 +1,171 @@
-
-// Array para armazenar empresas cadastradas para validação de código de ativação 
 let listaEmpresasCadastradas = [];
 
+const iconError = `<i class="ph ph-warning-circle"></i>`;
+const iconSuccess = `<i class="ph ph-check-circle"></i>`;
+
 function cadastrar() {
-    // aguardar();
+  const nomeCompleto = ipt_nome.value;
+  const email = ipt_email.value;
+  const senha = ipt_senha.value;
 
-    //Recupere o valor da nova input pelo nome do id
-    // Agora vá para o método fetch logo abaixo
-    var nomeVar = ipt_nome.value;
-    var cpfVar = ipt_cpf.value;
-    var emailVar = ipt_email.value;
-    var senhaVar = ipt_senha.value;
-    var confirmacaoSenhaVar = ipt_confirmacao_senha.value;
-    var codigoVar = ipt_codigo_ativacao.value;
-    // var idEmpresaVincular
+  const camposValidos = validarCampos();
+  const senhaValidada = validarSenha();
+  const emailValidado = validarEmail();
+  const nomeValidado = validarNomeCompleto();
+  
+  if (!camposValidos || !senhaValidada || !emailValidado || !nomeValidado) {
+    return;
+  }
 
-    // Verificando se há algum campo em branco
-    if (
-        nomeVar == "" ||
-        cpfVar == "" ||
-        emailVar == "" ||
-        senhaVar == "" ||
-        confirmacaoSenhaVar == "" ||
-        codigoVar == ""
-    ) {
-        alert
-            ("Mensagem de erro para todos os campos em branco");
+  fetch("/usuarios/cadastrar", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      nome: nomeCompleto,
+      email: email,
+      senha: senha,
+      empresaId: "",
+    }),
+  })
+    .then((resposta) => {
+      console.log(resposta);
 
-        return false;
-    }
-
-
-    fetch("/codigosAtivacao/buscar", {
-        method: "GET",
+      if (resposta.ok) {
+        alert(
+          "Cadastro realizado com sucesso! Redirecionando para tela de Login...",
+        );
+      } else {
+        throw "Houve um erro ao tentar realizar o cadastro!";
+      }
     })
-        .then(function (resposta) {
-            resposta.json().then((codigosAtivacao) => {
-                codigosAtivacao.forEach((codigoAtivacao) => {
-                // listaCodigosAtivacao.push(codigoAtivacao);
-                if (codigoAtivacao.valor == codigoVar) {
-                    const id = codigoAtivacao.id
-                    fetch(`/codigosAtivacao/usar/${id}`, {
-                        method: "PUT",
-                        headers: {"Content-Type": "application/json",},
-                        body: JSON.stringify({
-                            ativoServer: false
-                        })
-                    })
-                }
-                });
-            });
-        })
-        .catch(function (resposta) {
-            console.log(`#ERRO: ${resposta}`);
-        });
-
-
-
-    // Enviando o valor da nova input
-    fetch("/usuarios/cadastrar", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-            // crie um atributo que recebe o valor recuperado aqui
-            // Agora vá para o arquivo routes/usuario.js
-            nomeServer: nomeVar,
-            cpfServer: cpfVar,
-            emailServer: emailVar,
-            senhaServer: senhaVar/*,
-            idEmpresaVincularServer: idEmpresaVincular*/
-        }),
-    })
-        .then(function (resposta) {
-            console.log("resposta: ", resposta);
-
-            if (resposta.ok) {
-
-                alert(
-                    "Cadastro realizado com sucesso! Redirecionando para tela de Login...");
-
-            } else {
-                throw "Houve um erro ao tentar realizar o cadastro!";
-            }
-        })
-        .catch(function (resposta) {
-            console.log(`#ERRO: ${resposta}`);
-
-        });
-
-    return false;
+    .catch((resposta) => {
+      console.log(`${resposta}`);
+    });
 }
 
-// Listando empresas cadastradas
-// function listar() {
-//     fetch("/empresas/listar", {
-//         method: "GET",
-//     })
-//         .then(function (resposta) {
-//             resposta.json().then((empresas) => {
-//                 empresas.forEach((empresa) => {
-//                     listaEmpresasCadastradas.push(empresa);
+function validarCampos() {
+  const nomeCompleto = ipt_nome.value;
+  const email = ipt_email.value;
+  const senha = ipt_senha.value;
+  const confirmacaoSenha = ipt_confirmacao_senha.value;
+  const codAtivacao = ipt_codigo_ativacao.value;
 
-//                     console.log("listaEmpresasCadastradas")
-//                     console.log(listaEmpresasCadastradas[0].codigo_ativacao)
-//                 });
-//             });
-//         })
-//         .catch(function (resposta) {
-//             console.log(`#ERRO: ${resposta}`);
-//         });
-// }
+  iptErrorNome.innerHTML = "";
+  iptErrorEmail.innerHTML = "";
+  iptErrorSenha.innerHTML = "";
+  iptErrorConfirmSenha.innerHTML = "";
+  iptErrorCodigo.innerHTML = "";
 
+  let camposValidos = true;
 
+  if (nomeCompleto === "") {
+    iptErrorNome.innerHTML = `${iconError} Este campo é obrigatório!`;
+    camposValidos = false;
+  }
+  if (email === "") {
+    iptErrorEmail.innerHTML = `${iconError} Este campo é obrigatório!`;
+    camposValidos = false;
+  }
+  if (senha === "") {
+    iptErrorSenha.innerHTML = `${iconError} Este campo é obrigatório!`;
+    camposValidos = false;
+  }
+  if (confirmacaoSenha === "") {
+    iptErrorConfirmSenha.innerHTML = `${iconError} Este campo é obrigatório!`;
+    camposValidos = false;
+  }
+  if (codAtivacao === "") {
+    iptErrorCodigo.innerHTML = `${iconError} Este campo é obrigatório!`;
+    camposValidos = false;
+  }
+
+  return camposValidos;
+}
+
+function validarSenha() {
+  const senha = ipt_senha.value;
+  const confirmacaoSenha = ipt_confirmacao_senha.value;
+  criterio_senha.style.display = "flex";
+
+  iptErrorSenha.innerHTML = "";
+  iptErrorConfirmSenha.innerHTML = "";
+
+  const maiuscula = /[A-Z]/;
+  const minuscula = /[a-z]/;
+  const numero = /\d/;
+  const especial = /[^\p{L}\p{N}\s]/u;
+
+  criterio1.innerHTML = `${iconError} A senha deve conter uma letra maiúscula`;
+  criterio2.innerHTML = `${iconError} A senha deve conter uma letra minúscula`;
+  criterio3.innerHTML = `${iconError} A senha deve conter um número`;
+  criterio4.innerHTML = `${iconError} A senha deve conter um caractere especial`;
+
+  criterio1.classList.remove("success");
+  criterio2.classList.remove("success");
+  criterio3.classList.remove("success");
+  criterio4.classList.remove("success");
+
+  let criteriosAtendidos = 0;
+
+  if (maiuscula.test(senha)) {
+    criterio1.innerHTML = `${iconSuccess} A senha deve conter uma letra maiúscula`;
+    criterio1.classList.add("success");
+    criteriosAtendidos++;
+  }
+  if (minuscula.test(senha)) {
+    criterio2.innerHTML = `${iconSuccess} A senha deve conter uma letra minúscula`;
+    criterio2.classList.add("success");
+    criteriosAtendidos++;
+  }
+  if (numero.test(senha)) {
+    criterio3.innerHTML = `${iconSuccess} A senha deve conter um número`;
+    criterio3.classList.add("success");
+    criteriosAtendidos++;
+  }
+  if (especial.test(senha)) {
+    criterio4.innerHTML = `${iconSuccess} A senha deve conter um caractere especial`;
+    criterio4.classList.add("success");
+    criteriosAtendidos++;
+  }
+  if (senha !== confirmacaoSenha) {
+    iptErrorConfirmSenha.innerHTML = `${iconError} As senhas precisam ser iguais`;
+  }
+
+  return criteriosAtendidos === 4;
+}
+
+function validarEmail() {
+  const email = ipt_email.value;
+
+  const regex = /^[^\s]+@[^\s]+\.[^\s]+$/;
+  const emailValido = regex.test(email);
+
+  iptErrorEmail.innerHTML = "";
+
+  if (!emailValido) {
+    iptErrorEmail.innerHTML = `${iconError} E-mail inválido`;
+  }
+
+  return emailValido;
+}
+
+function validarNomeCompleto() {
+  const nome = ipt_nome.value;
+
+  const regex = /^[a-zA-ZÀ-ÿ ]+$/;
+  const nomeValido = regex.test(nome);
+
+  iptErrorNome.innerHTML = "";
+
+  if (nome.length < 3) {
+    iptErrorNome.innerHTML = `${iconError} Seu nome precisa ter no mínimo 3 caracteres`;
+  }
+
+  if (!nomeValido) {
+    iptErrorNome.innerHTML = `${iconError} Seu nome só pode conter letras`;
+  }
+
+  return nomeValido;
+}

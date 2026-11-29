@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Cellara – Monitoramento de Bloqueamento da Luz Solar por Sujeira</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+        :root {
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            color-scheme: light;
+            --r: 4px;
+            --bg: #E9EBF5;
+            --card: #fff;
+            --text: #1b2150;
+            --muted: #4a5070;
+            --navy: #20318f;
+            --yellow: #ffd21f;
+            --gold: #e0ab12;
+            --band: #fff4cf;
+            --plot: #ebeefb;
+            --grid: #d4d9ee;
+            --bar: #4b5bd6;
+            --red: #e5533d;
+            --warn-bg: #fff0b3;
+            --crit-bg: #ffd5cf;
+            --line: #20318f;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'poppins', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: clamp(210px, 17vw, 270px) 1fr;
+            height: 100%
+        }
+
+        aside {
+            background: var(--navy);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 18px 18px;
+            min-height: 0
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: clamp(24px, 3.6vh, 30px);
+            font-weight: 800;
+            letter-spacing: -.5px
+        }
+
+        .hello {
+            margin-top: 7vh;
+            text-align: center;
+            font-weight: 700;
+            font-size: clamp(17px, 2.4vh, 22px)
+        }
+
+        .hello b {
+            color: var(--yellow)
+        }
+
+        .hello small {
+            display: block;
+            font-weight: 500;
+            font-size: clamp(13px, 1.8vh, 16px);
+            margin-top: 4px
+        }
+
+        .nav {
+            margin-top: 6vh;
+            width: 100%;
+            background: var(--yellow);
+            color: var(--navy);
+            font-weight: 800;
+            text-align: center;
+            padding: 11px;
+            font-size: clamp(15px, 2vh, 18px);
+            border-radius: var(--r)
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .out {
+            align-self: flex-start;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-weight: 700;
+            font-size: clamp(14px, 2vh, 17px);
+            margin-bottom: 22px
+        }
+
+        .copy {
+            font-size: 14px;
+            opacity: .85
+        }
+
+        main {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden
+        }
+
+        header {
+            display: flex;
+            justify-content: center;
+            padding-bottom: 6px
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--navy);
+            text-align: center
+        }
+
+        .bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .date {
+            font-weight: 800;
+            font-size: clamp(16px, 2.4vh, 23px);
+            color: var(--navy);
+        }
+
+        select {
+            font-weight: 700;
+            font-size: clamp(14px, 2vh, 18px);
+            font-family: 'poppins', sans-serif;
+            color: var(--navy);
+            background: var(--card);
+            border: 2px solid var(--navy);
+            padding: 7px 12px;
+            width: 206px;
+            border-radius: var(--r)
+        }
+
+        .row {
+            display: grid;
+            gap: 12px
+        }
+
+        .r1 {
+            grid-template-columns: 1fr 1.4fr 1fr
+        }
+
+        .r3 {
+            grid-template-columns: 1.65fr 1fr;
+            grid-template-rows: minmax(0, 1fr);
+            flex: 1.1 1 0;
+            min-height: 0
+        }
+
+        .card {
+            background: var(--card);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            border-radius: var(--r);
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(10, 26, 140, .12)
+        }
+
+        .fl {
+            flex: 1 1 0
+        }
+
+        .card h2 {
+            margin: 0;
+            background: var(--navy);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 400;
+            padding: 8px 14px;
+            border-bottom: 3px solid var(--yellow)
+        }
+
+        .kpi {
+            flex: 1;
+            display: flex
+        }
+
+        .kpi .c {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 10px;
+            text-align: center
+        }
+
+        .big {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.1
+        }
+
+        .gold {
+            color: var(--gold)
+        }
+
+        .nv {
+            color: var(--navy)
+        }
+
+        .sub {
+            font-size: clamp(12px, 1.7vh, 15px);
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .pw {
+            width: 36%;
+            display: flex;
+            flex-direction: column
+        }
+
+        .pw div {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(12px, 1.7vh, 15px);
+            font-weight: 700;
+            padding: 4px
+        }
+
+        .pw b {
+            font-size: clamp(16px, 2.4vh, 22px);
+            font-weight: 800
+        }
+
+        .p1 {
+            background: var(--yellow);
+            color: var(--navy)
+        }
+
+        .p2 {
+            background: var(--navy);
+            color: #fff
+        }
+
+        .chart {
+            flex: 1;
+            min-height: 0;
+            position: relative
+        }
+
+        .chart svg {
+            position: absolute;
+            left: 8px;
+            top: 6px;
+            width: calc(100% - 16px);
+            height: calc(100% - 10px);
+            display: block
+        }
+
+        svg text {
+            font-family: 'poppins', sans-serif;
+            fill: var(--muted);
+            font-size: 12px
+        }
+
+        .al {
+            flex: 1;
+            min-height: 0;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px
+        }
+
+        .a {
+            flex: 1;
+            max-height: 84px;
+            min-height: 0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 6px 12px;
+            font-size: clamp(13px, 1.8vh, 16px);
+            border-left: 4px solid var(--yellow);
+            background: var(--warn-bg);
+            border-radius: var(--r)
+        }
+
+        .a.c {
+            border-left-color: var(--red);
+            background: var(--crit-bg)
+        }
+
+        .a b.t {
+            display: block;
+            letter-spacing: .3px
+        }
+
+        .a svg {
+            width: 26px;
+            height: 26px;
+            flex: none
+        }
+
+        .a svg * {
+            fill: none;
+            stroke: var(--text);
+            stroke-width: 2
+        }
+
+        @media (max-width:980px) {
+
+            html,
+            body,
+            .app {
+                height: auto
+            }
+
+            body {
+                overflow: auto
+            }
+
+            .app {
+                grid-template-columns: 1fr
+            }
+
+            aside {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 14px;
+                padding: 14px;
+                justify-content: space-between
+            }
+
+            .hello,
+            .nav {
+                margin: 0;
+                width: auto
+            }
+
+            .sp,
+            .copy {
+                display: none
+            }
+
+            .out {
+                margin: 0
+            }
+
+            main {
+                overflow: visible
+            }
+
+            .r1,
+            .r3 {
+                grid-template-columns: 1fr;
+                flex: none
+            }
+
+            .fl {
+                flex: none
+            }
+
+            .chart {
+                flex: none;
+                height: 260px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <aside>
+            <div class="logo"><svg width="40" height="34" viewBox="0 0 40 34">
+                    <circle cx="20" cy="10" r="8" fill="#ffd21f" />
+                    <path d="M2 20h36l-3 12H5z" fill="#fff" />
+                    <path d="M12 20l-1 12M20 20v12M28 20l1 12M3 26h34" stroke="#0a1a8c" stroke-width="1.5" />
+                </svg>Cellara</div>
+            <div class="hello">Olá, <b>Fernanda!</b><small>Green Energy</small></div>
+            <div class="nav">Dashboard</div>
+            <div class="sp"></div>
+            <div class="out"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ffd21f"
+                    stroke-width="2">
+                    <path d="M6 2H2v12h4M7 8h8M12 5l3 3-3 3" />
+                </svg>Sair</div>
+            <div class="copy">© Cellara, 2026</div>
+        </aside>
+        <main>
+            <header>
+                <h1>Monitoramento de Bloqueamento da Luz Solar por Sujeira</h1>
+            </header>
+            <div class="bar"><select aria-label="Setor">
+                    <option>Setor A</option>
+                    <option>Setor B</option>
+                    <option>Setor C</option>
+                    <option>Setor D</option>
+                    <option>Setor E</option>
+                </select>
+                <div class="date">27/05/2026&nbsp; 13h32</div>
+            </div>
+
+            <div class="row r1">
+                <section class="card">
+                    <h2>Bloqueamento de luz por sujeira (Soiling Loss)</h2>
+                    <div class="kpi">
+                        <div class="c">
+                            <div class="big gold">20%</div>
+                            <div class="sub">Mesmo momento no mês passado: 19%</div>
+                        </div>
+                    </div>
+                </section>
+                <section class="card">
+                    <h2>Potência desperdiçada por sujeira</h2>
+                    <div class="kpi">
+                        <div class="c">
+                            <div class="big gold">120 W</div>
+                            <div class="sub">Representa 20% de Soiling Loss</div>
+                        </div>
+                        <div class="pw">
+                            <div class="p1">Potência real<b>480 W</b></div>
+                            <div class="p2">Potência esperada<b>600 W</b></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="card">
+                    <h2>Recomendação de dias até próxima limpeza</h2>
+                    <div class="kpi">
+                        <div class="c">
+                            <div class="big nv">43 dias</div>
+                            <div class="sub">Calculada desde a última limpeza (03/10/2026)</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <section class="card fl">
+                <h2>Bloqueamento da luz por sujeira no setor A ao longo de um ano</h2>
+                <div class="chart"><svg id="line" role="img"
+                        aria-label="Gráfico de linha do bloqueamento por sujeira nos últimos 12 meses"></svg></div>
+            </section>
+
+            <div class="row r3">
+                <section class="card">
+                    <h2>Bloqueamento da luz por sujeira atual em todos os setores</h2>
+                    <div class="chart"><svg id="bars" role="img" aria-label="Gráfico de barras por setor"></svg></div>
+                </section>
+                <section class="card">
+                    <h2>Registro de alertas</h2>
+                    <div class="al">
+                        <div class="a"><svg viewBox="0 0 30 30">
+                                <path d="M15 3L28 26H2z" />
+                                <path d="M15 11v8M15 22v1" />
+                            </svg>
+                            <div><b class="t">ATENÇÃO</b>Sujeira acumulada no <b>setor B</b></div>
+                        </div>
+                        <div class="a"><svg viewBox="0 0 30 30">
+                                <path d="M15 3L28 26H2z" />
+                                <path d="M15 11v8M15 22v1" />
+                            </svg>
+                            <div><b class="t">ATENÇÃO</b>Sujeira acumulada no <b>setor C</b></div>
+                        </div>
+                        <div class="a c"><svg viewBox="0 0 30 30">
+                                <circle cx="15" cy="15" r="12" />
+                                <path d="M10 10l10 10M20 10L10 20" />
+                            </svg>
+                            <div><b class="t">CRÍTICO</b>Limpeza urgente no <b>setor E</b></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script>
+        var NS = "http://www.w3.org/2000/svg", SL = document.getElementById("line"), SB = document.getElementById("bars");
+        function el(p, t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e }
+        function prep(s) { while (s.firstChild) s.removeChild(s.firstChild); var w = s.clientWidth, h = s.clientHeight; s.setAttribute("viewBox", "0 0 " + w + " " + h); return [w, h] }
+        function grid(s, L, R, T, B, max, lim) {
+            var h = B - T, y = function (v) { return B - v / max * h };
+            el(s, "rect", { x: L, y: T, width: R - L, height: y(lim) - T, fill: "var(--band)" });
+            el(s, "rect", { x: L, y: y(lim), width: R - L, height: B - y(lim), fill: "var(--plot)" });
+            for (var v = 0; v <= max; v += 3) {
+                el(s, "line", { x1: L, x2: R, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1 });
+                el(s, "text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, v + "%")
+            }
+            el(s, "line", { x1: L, x2: R, y1: y(lim), y2: y(lim), stroke: "var(--gold)", "stroke-width": 2.5 });
+            el(s, "line", { x1: L, x2: R, y1: B, y2: B, stroke: "var(--text)", "stroke-width": 1.5 });
+            return y
+        }
+        /* Linha: janela fixa de 12 meses (27/05/2025 a 27/05/2026); o último ponto é o momento atual */
+        function drawLine() {
+            var d = prep(SL), w = d[0], h = d[1]; if (w < 120 || h < 80) return;
+            var L = 34, R = w - 12, T = 10, B = h - 24, W = R - L, y = grid(SL, L, R, T, B, 15, 10), x = function (t) { return L + t / 12 * W };
+            el(SL, "text", { x: R - 4, y: y(10) - 5, "text-anchor": "end", style: "fill:var(--gold);font-weight:700" }, "limite 10%");
+            ["jun", "jul", "ago", "set", "out", "nov", "dez", "jan", "fev", "mar", "abr", "mai"].forEach(function (n, i) {
+                el(SL, "text", { x: x(i + .66), y: h - 8, "text-anchor": "middle" }, n)
+            });
+            var pts = [[0, 6], [1.5, 12.2], [1.55, 1.8], [4, 12.4], [4.05, 1.7], [6.5, 12], [6.55, 1.9], [9, 12.3], [9.05, 1.8], [11.45, 11.8], [11.5, 2], [12, 4]], p = "";
+            pts.forEach(function (q, i) { p += (i ? "L" : "M") + x(q[0]).toFixed(1) + " " + y(q[1]).toFixed(1) });
+            el(SL, "path", { d: p, fill: "none", stroke: "var(--line)", "stroke-width": 2.5, "stroke-linejoin": "round" });
+            el(SL, "circle", { cx: R, cy: y(4), r: 4.5, fill: "var(--line)" });
+            el(SL, "text", { x: R - 9, y: y(4) - 9, "text-anchor": "end", style: "font-weight:700" }, "hoje (27/05)");
+        }
+        function drawBars() {
+            var d = prep(SB), w = d[0], h = d[1]; if (w < 120 || h < 80) return;
+            var L = 34, R = w - 12, T = 22, B = h - 26, y = grid(SB, L, R, T, B, 15, 10), sl = (R - L) / 5, bw = Math.min(64, sl * .55);
+            [["Setor A", 4.5], ["Setor B", 7.8], ["Setor C", 9.6], ["Setor D", 3], ["Setor E", 14.6]].forEach(function (r, i) {
+                var cx = L + sl * (i + .5), v = r[1];
+                el(SB, "rect", { x: cx - bw / 2, y: y(v), width: bw, height: B - y(v), rx: 2, fill: v > 10 ? "var(--red)" : "var(--bar)" });
+                el(SB, "text", { x: cx, y: y(v) - 5, "text-anchor": "middle", style: "fill:var(--text);font-weight:700;font-size:13px" }, String(v.toFixed ? v.toFixed(1) : v).replace(".", ",") + "%");
+                el(SB, "text", { x: cx, y: h - 8, "text-anchor": "middle", style: "fill:var(--text);font-size:13px" }, r[0])
+            });
+        }
+        function draw() { drawLine(); drawBars() }
+        draw();
+        if (window.ResizeObserver) { var ro = new ResizeObserver(draw); ro.observe(SL); ro.observe(SB) } else { window.addEventListener("resize", draw) }
+        window.addEventListener("load", draw);
+    </script>
+</body>
+
+</html>

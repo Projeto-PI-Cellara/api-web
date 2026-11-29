@@ -16,7 +16,6 @@ const indexRouter = require("./src/routes/index");
 const codigoAtivacaoRouter = require("./src/routes/codigoAtivacaoRoute")
 const usuarioRouter = require("./src/routes/usuarioRoute");
 const capturaRouter = require("./src/routes/capturaRoute")
-const usuarioRouter = require("./src/routes/usuarioRoute");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -26,10 +25,7 @@ app.use(cors());
     
 app.use("/", indexRouter);
 app.use("/codigosAtivacao", codigoAtivacaoRouter)
-app.use("/usuarios", usuarioRouter);
-
 app.use("/capturas", capturaRouter)
-app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
 
 

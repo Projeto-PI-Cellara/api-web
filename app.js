@@ -1,28 +1,22 @@
-// var ambiente_processo = 'producao';
-var ambiente_processo = 'desenvolvimento';
+const ambiente_processo = 'dev';
 
-var caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
-// Acima, temos o uso do operador ternário para definir o caminho do arquivo .env
-// A sintaxe do operador ternário é: condição ? valor_se_verdadeiro : valor_se_falso
+const caminho_env = ambiente_processo === 'prod' ? '.env' : '.env.dev';
 
 require("dotenv").config({ path: caminho_env });
 
-var express = require("express");
-var cors = require("cors");
-var path = require("path");
-var PORTA_APP = process.env.APP_PORT;
-var HOST_APP = process.env.APP_HOST;
+const express = require("express");
+const cors = require("cors");
+const path = require("path");
+const PORTA_APP = process.env.APP_PORT;
+const HOST_APP = process.env.APP_HOST;
 
-var app = express();
+const app = express();
 
+const indexRouter = require("./src/routes/index");
 const codigoAtivacaoRouter = require("./src/routes/codigoAtivacaoRoute")
-const capturaRouter = require("./src/routes/capturaRoute")
-// var indexRouter = require("./src/routes/index");
 const usuarioRouter = require("./src/routes/usuarioRoute");
-// var avisosRouter = require("./src/routes/avisos");
-// var medidasRouter = require("./src/routes/medidas");
-// var aquariosRouter = require("./src/routes/aquarios");
-// var empresasRouter = require("./src/routes/empresas");
+const capturaRouter = require("./src/routes/capturaRoute")
+const usuarioRouter = require("./src/routes/usuarioRoute");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -30,14 +24,14 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.use(cors());
     
+app.use("/", indexRouter);
 app.use("/codigosAtivacao", codigoAtivacaoRouter)
-app.use("/capturas", capturaRouter)
-// app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
-// app.use("/avisos", avisosRouter);
-// app.use("/medidas", medidasRouter);
-// app.use("/aquarios", aquariosRouter);
-// app.use("/empresas", empresasRouter);
+
+app.use("/capturas", capturaRouter)
+app.use("/", indexRouter);
+app.use("/usuarios", usuarioRouter);
+
 
 app.listen(PORTA_APP, function () {
     console.log(`

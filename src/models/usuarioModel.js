@@ -1,31 +1,24 @@
-var database = require("../database/config")
+const database = require('../database/config');
 
-function autenticar(email, senha) {
-    console.log("ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function entrar(): ", email, senha)
-    var instrucaoSql = `
-        SELECT id, nome, cpf FROM pessoa JOIN usuario ON usuario.fk_pessoa = pessoa.id WHERE email = '${email}' AND senha = '${senha}';
-    `;
-        // SELECT id, nome, cpf, email, fk_empresa as empresaId FROM usuario WHERE email = '${email}' AND senha = '${senha}';
-    
-    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+function cadastrarUsuario(nome, email, senha, admin, fk_empresa) {
+    const instrucaoSql = `
+        INSERT INTO usuario (nome, email, senha, administrador, fk_empresa) VALUES
+        ('${nome}', '${email}', SHA2('${senha}', 256), '${admin}', '${fk_empresa}');
+    `
     return database.executar(instrucaoSql);
+
 }
 
-// Coloque os mesmos parâmetros aqui. Vá para a var instrucaoSql
-function cadastrar(email, senha/*, fkEmpresa*/) {
-    console.log("ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function cadastrar():",email, senha/*, fkEmpresa*/);
-    
-    // Insira exatamente a query do banco aqui, lembrando da nomenclatura exata nos valores
-    //  e na ordem de inserção dos dados.
-    var instrucaoSql = 
-    //    INSERT INTO usuario (nome_completo, cpf, email, senha, fk_empresa) VALUES ('${nome_completo}', '${cpf}', '${email}', '${senha}', '${fkEmpresa}');
-        `INSERT INTO usuario (fk_empresa, fk_pessoa, email, senha) VALUES (2, 6, '${email}', '${senha}' );
-    `;
-    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+function autenticarUsuario(email, senha){
+    const instrucaoSql = `
+        SELECT id, nome, email, administrador, fk_empresa 
+        from usuario where email = '${email}' and senha = SHA2('${senha}', 256);
+    `
     return database.executar(instrucaoSql);
+
 }
 
-module.exports = {
-    autenticar,
-    cadastrar
-};
+module.exports ={
+    cadastrarUsuario,
+    autenticarUsuario
+}

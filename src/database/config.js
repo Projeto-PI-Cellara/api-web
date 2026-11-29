@@ -10,7 +10,7 @@ const mySqlConfig = {
 };
 
 function executar(instrucao) {
-    if (process.env.AMBIENTE_PROCESSO !== "producao" && process.env.AMBIENTE_PROCESSO !== "desenvolvimento") {
+    if (process.env.AMBIENTE_PROCESSO !== "prod" && process.env.AMBIENTE_PROCESSO !== "dev") {
         console.log("\nO AMBIENTE (produção OU desenvolvimento) NÃO FOI DEFINIDO EM .env OU dev.env OU app.js\n");
         return Promise.reject("AMBIENTE NÃO CONFIGURADO EM .env");
     }

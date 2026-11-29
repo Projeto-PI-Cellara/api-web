@@ -7,28 +7,31 @@ function cadastrar() {
   const nomeCompleto = ipt_nome.value;
   const email = ipt_email.value;
   const senha = ipt_senha.value;
+  const codAtivacao = ipt_codigo_ativacao.value;
 
   const camposValidos = validarCampos();
   const senhaValidada = validarSenha();
   const emailValidado = validarEmail();
   const nomeValidado = validarNomeCompleto();
-  
+
+
   if (!camposValidos || !senhaValidada || !emailValidado || !nomeValidado) {
     return;
   }
 
   fetch("/usuarios/cadastrar", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      nome: nomeCompleto,
-      email: email,
-      senha: senha,
-      empresaId: "",
-    }),
-  })
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        nome: nomeCompleto,
+        email: email,
+        senha: senha,
+        admin: 0,
+        fk_empresa: 1,
+      }),
+    })
     .then((resposta) => {
       console.log(resposta);
 
@@ -36,6 +39,9 @@ function cadastrar() {
         alert(
           "Cadastro realizado com sucesso! Redirecionando para tela de Login...",
         );
+        setTimeout(() => {
+          window.location = '../login.html'
+        }, 1000);
       } else {
         throw "Houve um erro ao tentar realizar o cadastro!";
       }

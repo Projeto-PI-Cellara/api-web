@@ -1,55 +1,73 @@
+const iconError = `<i class="ph ph-warning-circle"></i>`;
+const iconSuccess = `<i class="ph ph-check-circle"></i>`;
+
 function login() {
+  const email = ipt_email.value;
+  const senha = ipt_senha.value;
 
-    const email = ipt_email.value;
-    const senha = ipt_senha.value;
+  const camposValidos = validarCampos();
 
-    if (email == "" || senha == "") {
-        alert("Mensagem de erro para todos os campos em branco");
+  if (!camposValidos) {
+    return;
+  }
 
-        return false;
-    }
-   
-    fetch("/usuarios/autenticar", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            email: email,
-            senha: senha
+  fetch("/usuarios/autenticar", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email: email,
+      senha: senha,
+    }),
+  })
+    .then((resposta) => {
+      if (resposta.ok) {
+        resposta.json().then((json) => {
+          sessionStorage.setItem("ID_USUARIO", json[0].id);
+          sessionStorage.setItem("NOME_USUARIO", json[0].nome);
+          sessionStorage.setItem("EMAIL_USUARIO", json[0].email);
+          sessionStorage.setItem("ADM_USUARIO", json[0].administrador);
+          sessionStorage.setItem("FK_EMPRESA", json[0].fk_empresa);
+          sessionStorage.setItem("NOME_EMPRESA", json[0].nome_fantasia);
+
+          const nome = String(json[0].nome).split(" ");
+          alertMessage("success", `Bem vindo ${nome[0]}`);
+        });
+        
+        setTimeout(() => {
+          window.location = "../dashboard.html";
+        }, 1000);
+      } else {
+        return resposta.json().then(json => {
+          alertMessage("error", json.mensagem);
         })
-    }).then(function (resposta) {
-        console.log("ESTOU NO THEN DO entrar()!")
-
-        if (resposta.ok) {
-            console.log(resposta);
-
-            resposta.json().then(json => {
-                console.log(json);
-                console.log(JSON.stringify(json));
-                sessionStorage.ID_USUARIO = json.id;
-                sessionStorage.NOME_USUARIO = json.nome;
-                sessionStorage.EMAIL_USUARIO = json.email;
-                sessionStorage.ADM_USUARIO = json.administrador;
-                
-                setTimeout(()=> {
-                    window.location = "../dashboard.html";
-                }, 1000);
-
-            });
-
-        } else {
-
-            console.log("Houve um erro ao tentar realizar o login!");
-
-            resposta.text().then(texto => {
-                console.error(texto);
-            });
-        }
-
-    }).catch(function (erro) {
-        console.log(erro);
+      }
     })
+    .catch((error) => {
+      console.log(error);
+      alertMessage("error", error);
+    });
 
-    return false;
+  return false;
+}
+
+function validarCampos() {
+  const email = ipt_email.value;
+  const senha = ipt_senha.value;
+
+  iptErrorEmail.innerHTML = "";
+  iptErrorSenha.innerHTML = "";
+
+  let camposValidos = true;
+
+  if (email === "") {
+    iptErrorEmail.innerHTML = `${iconError} Este campo é obrigatório!`;
+    camposValidos = false;
+  }
+  if (senha === "") {
+    iptErrorSenha.innerHTML = `${iconError} Este campo é obrigatório!`;
+    camposValidos = false;
+  }
+  return camposValidos;
 }

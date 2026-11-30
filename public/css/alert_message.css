@@ -1,0 +1,23 @@
+.alert_message {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  max-width: 20rem;
+  max-height: 8rem;
+  margin: 0rem 2rem 3rem 0rem;
+  padding: 1rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  border: solid 3px;
+  background-color: #00000030;
+  backdrop-filter: blur(10px);
+}
+
+.alert_message.success {
+  color: var(--color_success);
+}
+
+.alert_message.error {
+  color: var(--color_error);
+}

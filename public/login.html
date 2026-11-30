@@ -1,51 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | Cellara</title>
+    <link
+      rel="shortcut icon"
+      href="assets/svg/logo_small_light.svg"
+      type="image/x-icon"
+    />
+    <link rel="stylesheet" href="css/formulario.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/alert_message.css" />
+    <script src="js/login.js" defer></script>
+    <script src="js/alert_message.js" defer></script>
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"
+    />
+  </head>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | Cellara</title>
-  <link rel="shortcut icon" href="assets/svg/logo_small_light.svg" type="image/x-icon">
-  <link rel="stylesheet" href="css/formulario.css">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/login.js" defer></script>
-</head>
+  <body>
+    <header>
+      <nav>
+        <img
+          src="assets/svg/logo_dark.svg"
+          alt="logo_header"
+          id="img_logo_menu"
+        />
+        <div class="itens_menu">
+          <a href="index.html#inicio">Início</a>
+          <a href="index.html#desafio_atual">Desafio atual</a>
+          <a href="index.html#sobre_projeto">Sobre o projeto</a>
+          <a href="index.html#simulador">Simulador</a>
+          <a href="index.html#sobre_nos">Sobre nós</a>
+          <a href="login.html"
+            ><button id="btn_login_menu">
+              <img src="assets/icons/icon_log_in.svg" />Entrar
+            </button></a
+          >
+        </div>
+      </nav>
+    </header>
 
-<body>
-  <header>
-    <nav>
-      <img src="assets/svg/logo_dark.svg" alt="logo_header" id="img_logo_menu">
-      <div class="itens_menu">
-        <a href="index.html#inicio">Início</a>
-        <a href="index.html#desafio_atual">Desafio atual</a>
-        <a href="index.html#sobre_projeto">Sobre o projeto</a>
-        <a href="index.html#simulador">Simulador</a>
-        <a href="index.html#sobre_nos">Sobre nós</a>
-        <a href="login.html"><button id="btn_login_menu"><img src="assets/icons/icon_log_in.svg" />Entrar</button></a>
+    <div class="secao_formulario">
+      <img id="img_fundo_hero" src="assets/img/fundo_hero.png" alt="" />
+      <div class="card_formulario">
+        <div class="etiqueta">BEM-VINDO DE VOLTA</div>
+        <h2>Acesse sua conta</h2>
+        <div class="abas_formulario">
+          <div>Entrar</div>
+          <a href="cadastro.html">Criar conta</a>
+        </div>
+        <label>
+          <h3>E-mail</h3>
+          <input
+            type="email"
+            placeholder="Insira seu e-mail de login"
+            id="ipt_email"
+          />
+          <span id="iptErrorEmail"></span>
+        </label>
+        <label>
+          <h3>Senha</h3>
+          <input
+            type="password"
+            placeholder="Insira sua senha"
+            id="ipt_senha"
+          />
+          <span id="iptErrorSenha"></span>
+        </label>
+        <button onclick="login()" class="botao_final_formulario">
+          Acessar plataforma
+        </button>
       </div>
-    </nav>
-  </header>
-
-  <div class="secao_formulario">
-    <img id="img_fundo_hero" src="assets/img/fundo_hero.png" alt="">
-    <div class="card_formulario">
-      <div class="etiqueta">BEM-VINDO DE VOLTA</div>
-      <h2>Acesse sua conta</h2>
-      <div class="abas_formulario">
-        <div>Entrar</div>
-        <a href="cadastro.html">Criar conta</a>
+      <div class="alert_message">
+        <p></p>
       </div>
-      <label>
-        <h3>E-mail</h3>
-        <input type="email" placeholder="Insira seu e-mail de login" id="ipt_email">
-      </label>
-      <label>
-        <h3>Senha</h3>
-        <input type="password" placeholder="Insira sua senha" id="ipt_senha">
-      </label>
-      <button onclick="login()" class="botao_final_formulario">Acessar plataforma</button>
     </div>
-  </div>
-</body>
-
+  </body>
 </html>

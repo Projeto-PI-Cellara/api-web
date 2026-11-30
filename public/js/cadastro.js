@@ -1,5 +1,3 @@
-let listaEmpresasCadastradas = [];
-
 const iconError = `<i class="ph ph-warning-circle"></i>`;
 const iconSuccess = `<i class="ph ph-check-circle"></i>`;
 
@@ -7,47 +5,46 @@ function cadastrar() {
   const nomeCompleto = ipt_nome.value;
   const email = ipt_email.value;
   const senha = ipt_senha.value;
-  const codAtivacao = ipt_codigo_ativacao.value;
 
   const camposValidos = validarCampos();
   const senhaValidada = validarSenha();
   const emailValidado = validarEmail();
   const nomeValidado = validarNomeCompleto();
 
-
   if (!camposValidos || !senhaValidada || !emailValidado || !nomeValidado) {
     return;
   }
 
   fetch("/usuarios/cadastrar", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        nome: nomeCompleto,
-        email: email,
-        senha: senha,
-        admin: 0,
-        fk_empresa: 1,
-      }),
-    })
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      nome: nomeCompleto,
+      email: email,
+      senha: senha,
+      admin: 0,
+      fk_empresa: 1,
+    }),
+  })
     .then((resposta) => {
       console.log(resposta);
 
       if (resposta.ok) {
-        alert(
-          "Cadastro realizado com sucesso! Redirecionando para tela de Login...",
-        );
         setTimeout(() => {
-          window.location = '../login.html'
+          alertMessage("success", resposta.mensagem);
+          window.location = "../login.html";
         }, 1000);
       } else {
-        throw "Houve um erro ao tentar realizar o cadastro!";
+        return resposta.json().then((json) => {
+          alertMessage("error", json.mensagem);
+        });
       }
     })
-    .catch((resposta) => {
-      console.log(`${resposta}`);
+    .catch((error) => {
+      console.log(error);
+      alertMessage("error", error.mensagem);
     });
 }
 

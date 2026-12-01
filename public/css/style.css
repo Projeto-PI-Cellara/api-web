@@ -531,6 +531,10 @@ nav {
   font-family: "League Spartan";
 }
 
+.item_rodape a {
+  color: var(--branco);
+}
+
 #direitos_autorais {
   font-weight: bold;
   font-family: "League Spartan";

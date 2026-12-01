@@ -19,3 +19,7 @@ function logoutSession() {
   sessionStorage.clear();
   window.location = "login.html";
 }
+
+setTimeout(() => {
+  validarSessao()
+})

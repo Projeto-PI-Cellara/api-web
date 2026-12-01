@@ -36,7 +36,7 @@ function login() {
         });
         
         setTimeout(() => {
-          window.location = "../dashboard.html";
+          window.location = "../dashboard_new.html";
         }, 1000);
       } else {
         return resposta.json().then(json => {

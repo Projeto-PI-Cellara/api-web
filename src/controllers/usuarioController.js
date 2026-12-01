@@ -14,7 +14,7 @@ function autenticar(req, res) {
       .then((resultadoAutenticar) => {
         if (resultadoAutenticar.length == 1) {
           console.log(resultadoAutenticar);
-          res.status(201).json(resultadoAutenticar);
+          res.status(200).json(resultadoAutenticar);
         }
         if (resultadoAutenticar.length == 0) {
           res.status(400).json({ mensagem: "Email e/ou senha inválido(s)" });

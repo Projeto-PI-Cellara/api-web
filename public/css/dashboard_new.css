@@ -332,6 +332,10 @@ select {
     border-left: 4px solid var(--amarelo_claro);
 }
 
+.alerta img{
+    width: 1.5vw;
+}
+
 .alerta_atencao {
     background-color: var(--fundo_alerta_atencao, #fff0b3);
     border-left-color: var(--amarelo_claro);

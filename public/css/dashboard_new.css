@@ -1,0 +1,83 @@
+aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 14vw;
+    height: 100vh;
+    background-color: var(--azul_escuro);
+}
+
+.menu_cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: 8vh;
+
+    padding: 3vh;
+}
+
+.menu_cabecalho img {
+    width: 10vw;
+}
+
+.menu_bem_vindo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    color: var(--branco);
+}
+
+.menu_bem_vindo h3 {
+    font-size: 22px;
+}
+
+.menu_bem_vindo h4 {
+    font-weight: normal;
+}
+
+.menu_bem_vindo span {
+    color: var(--amarelo_claro)
+}
+
+aside button {
+    background-color: var(--amarelo_claro);
+    padding: 2vh;
+    border-radius: 100vh;
+
+    color: var(--azul_escuro);
+    font-size: 18px;
+    font-weight: bold;
+    
+}
+
+.menu_rodape {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1vh;
+
+    width: 100%;
+    padding: 1vh;
+}
+
+.menu_sair {
+    width: 100%;
+    padding: 0 0.5vw;
+}
+
+.menu_sair a {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5vw;
+
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+}
+
+.menu_rodape span {
+    color: white;
+}

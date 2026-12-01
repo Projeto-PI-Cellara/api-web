@@ -87,7 +87,7 @@
             type="password"
             placeholder="Insira sua senha"
             id="ipt_senha"
-            oninput="validarSenha()"
+            onkeyup="validarSenha()"
           />
           <span id="iptErrorSenha"></span>
           <div class="criterio_senha" id="criterio_senha">
@@ -95,6 +95,7 @@
             <span id="criterio2" class="error"></span>
             <span id="criterio3" class="error"></span>
             <span id="criterio4" class="error"></span>
+            <span id="criterio5" class="error"></span>
           </div>
         </label>
 
@@ -104,7 +105,7 @@
             type="password"
             placeholder="Reescreva sua senha igualmente"
             id="ipt_confirmacao_senha"
-            oninput="validarSenha()"
+            onkeyup="validarSenha()"
           />
           <span id="iptErrorConfirmSenha"></span>
         </label>

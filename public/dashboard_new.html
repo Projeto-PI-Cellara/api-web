@@ -8,6 +8,8 @@
     <link rel="shortcut icon" href="assets/svg/logo_small_light.svg" type="image/x-icon">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard_new.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/new_dashboard.js" defer></script>
 </head>
 
 <body>
@@ -105,7 +107,7 @@
                     <h2>Bloqueamento da luz por sujeira no setor A ao longo de um ano</h2>
                 </div>
                 <div class="grafico_conteudo">
-                    <div id="grafico_linha"></div>
+                    <canvas id="graf_sl_por_setor"></canvas>
                 </div>
             </div>
         </section>
@@ -116,7 +118,7 @@
                     <h2>Bloqueamento da luz por sujeira atual em todos os setores</h2>
                 </div>
                 <div class="grafico_conteudo">
-                    <div id="grafico_barras"></div>
+                    <canvas id="graf_ultimo_sl_por_setor"></canvas>
                 </div>
             </div>
 
@@ -124,7 +126,7 @@
                 <div class="grafico_titulo">
                     <h2>Registro de alertas</h2>
                 </div>
-                <div class="alertas">
+                <div id="alertas">
                     <div class="alerta alerta_atencao">
                         <img src="assets/icons/warning.png" alt="">
                         <div class="alerta_texto">

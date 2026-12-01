@@ -304,6 +304,7 @@ select {
     display: flex;
     gap: 20px;
     flex: 1.1 1 0;
+    min-height: 0;
 }
 
 #graficos_inferiores .grafico {
@@ -312,13 +313,15 @@ select {
 
 /* REGISTRO DE ALERTAS */
 
-.alertas {
+#alertas {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
     gap: 10px;
 
+    min-height: 0;
     padding: 12px;
+    overflow-y: scroll;
 }
 
 .alerta {
@@ -332,7 +335,7 @@ select {
     border-left: 4px solid var(--amarelo_claro);
 }
 
-.alerta img{
+.alerta img {
     width: 1.5vw;
 }
 
@@ -366,4 +369,6 @@ select {
 
 .card_alerta {
     max-width: 30%;
+    min-height: 0;
+    overflow: hidden;
 }

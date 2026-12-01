@@ -156,16 +156,7 @@ select {
     color: var(--azul_escuro);
 }
 
-
-
-/* KPIS */
-
-#kpis {
-    display: flex;
-    gap: 20px;
-}
-
-.kpi {
+.card {
     display: flex;
     flex-direction: column;
 
@@ -173,6 +164,15 @@ select {
     width: 100%;
     border-radius: 5px;
     box-shadow: 0 1px 3px var(--azul_escuro_transparente2);
+}
+
+
+
+/* KPIS */
+
+#kpis {
+    display: flex;
+    gap: 20px;
 }
 
 .kpi_titulo {
@@ -293,7 +293,7 @@ select {
 
 /* GRÁFICO ANUAL */
 
-#grafico_anual {
+#graficos_superiores {
     display: flex;
     flex: 1 1 0;
 }
@@ -310,16 +310,11 @@ select {
     flex: 1;
 }
 
-#graficos_inferiores .grafico_largo {
-    flex: 1.65;
-}
-
 /* REGISTRO DE ALERTAS */
 
 .alertas {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     flex-grow: 1;
     gap: 10px;
 
@@ -329,11 +324,10 @@ select {
 .alerta {
     display: flex;
     align-items: center;
-    flex: 1;
-    max-height: 84px;
+    height: 6vh;
     gap: 12px;
 
-    padding: 10px 14px;
+    padding: 0 12px;
     border-radius: 5px;
     border-left: 4px solid var(--amarelo_claro);
 }
@@ -354,7 +348,7 @@ select {
     flex-shrink: 0;
 
     fill: none;
-    stroke: var(--azul_escuro);
+    stroke: var(--preto);
     stroke-width: 2;
 }
 
@@ -363,5 +357,9 @@ select {
     flex-direction: column;
 
     font-size: 15px;
-    color: var(--azul_escuro);
+    color: var(--preto);
+}
+
+.card_alerta {
+    max-width: 30%;
 }

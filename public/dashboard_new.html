@@ -81,8 +81,8 @@
                         </div>
 
                         <div class="sub_kpi sub_kpi_inferior">
-                            <span class="sub_kpi_titulo">Potência real</span>
-                            <span class="sub_kpi_conteudo">480 W</span>
+                            <span class="sub_kpi_titulo sub_kpi_inferior">Potência real</span>
+                            <span class="sub_kpi_conteudo sub_kpi_inferior">480 W</span>
                         </div>
                     </div>
                 </div>
@@ -98,5 +98,69 @@
                 </div>
             </div>
         </section>
+
+        <section id="grafico_anual">
+            <div class="grafico">
+                <div class="grafico_titulo">
+                    <h2>Bloqueamento da luz por sujeira no setor A ao longo de um ano</h2>
+                </div>
+                <div class="grafico_conteudo">
+                    <div id="grafico_linha"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="graficos_inferiores">
+            <div class="grafico grafico_largo">
+                <div class="grafico_titulo">
+                    <h2>Bloqueamento da luz por sujeira atual em todos os setores</h2>
+                </div>
+                <div class="grafico_conteudo">
+                    <div id="grafico_barras"></div>
+                </div>
+            </div>
+
+            <div class="grafico">
+                <div class="grafico_titulo">
+                    <h2>Registro de alertas</h2>
+                </div>
+                <div class="alertas">
+                    <div class="alerta alerta_atencao">
+                        <svg class="alerta_icone" viewBox="0 0 30 30" aria-hidden="true">
+                            <path d="M15 3L28 26H2z" />
+                            <path d="M15 11v8M15 22v1" />
+                        </svg>
+                        <div class="alerta_texto">
+                            <strong>ATENÇÃO</strong>
+                            <span>Sujeira acumulada no <strong>setor B</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="alerta alerta_atencao">
+                        <svg class="alerta_icone" viewBox="0 0 30 30" aria-hidden="true">
+                            <path d="M15 3L28 26H2z" />
+                            <path d="M15 11v8M15 22v1" />
+                        </svg>
+                        <div class="alerta_texto">
+                            <strong>ATENÇÃO</strong>
+                            <span>Sujeira acumulada no <strong>setor C</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="alerta alerta_critico">
+                        <svg class="alerta_icone" viewBox="0 0 30 30" aria-hidden="true">
+                            <circle cx="15" cy="15" r="12" />
+                            <path d="M10 10l10 10M20 10L10 20" />
+                        </svg>
+                        <div class="alerta_texto">
+                            <strong>CRÍTICO</strong>
+                            <span>Limpeza urgente no <strong>setor E</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 </body>
+
+</html>

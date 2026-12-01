@@ -101,6 +101,11 @@ main {
     flex-grow: 1;
     padding: 20px;
     gap: 20px;
+
+    box-sizing: border-box;
+    min-width: 0;
+    height: 100vh;
+    overflow-y: auto;
 }
 
 #cabecalho {
@@ -161,6 +166,9 @@ select {
 }
 
 .kpi {
+    display: flex;
+    flex-direction: column;
+
     background-color: var(--branco);
     width: 100%;
     border-radius: 5px;
@@ -183,6 +191,7 @@ select {
 
 .kpi_cont_repartida {
     display: flex;
+    flex-grow: 1;
 }
 
 .kpi_conteudo {
@@ -190,8 +199,10 @@ select {
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    flex-grow: 1;
 
     padding: 20px;
+    text-align: center;
 }
 
 .kpi_cont_principal {
@@ -212,7 +223,7 @@ select {
 .sub_kpis {
     display: flex;
     flex-direction: column;
-    flex-grow: 1;
+    flex: 0 0 36%;
 }
 
 .sub_kpi {
@@ -221,18 +232,136 @@ select {
     flex-direction: column;
     background-color: var(--azul_escuro);
     flex-grow: 1;
-    padding: 50px 0;
+    padding: 5px 0;
 }
 
 .sub_kpi_titulo {
-    font-weight: 600;
-    color: var(--branco)
-}
-
-.sub_kpi_conteudo {
-    font-size: 22px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--branco)
 }
 
-/* Tentando resolver centralização do conteudo das KPIs */
+.sub_kpi_conteudo {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--branco)
+}
+
+.sub_kpi_inferior {
+    background-color: var(--amarelo_claro);
+    color: var(--azul_escuro)
+}
+
+/* GRÁFICOS */
+
+.grafico {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    background-color: var(--branco);
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px var(--azul_escuro_transparente2);
+}
+
+.grafico_titulo {
+    background-color: var(--azul_escuro);
+    padding: 8px 15px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom: 3px var(--amarelo_claro) solid;
+}
+
+.grafico_titulo h2 {
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--branco);
+}
+
+.grafico_conteudo {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 150px;
+}
+
+#grafico_linha,
+#grafico_barras {
+    position: absolute;
+    inset: 10px;
+}
+
+/* GRÁFICO ANUAL */
+
+#grafico_anual {
+    display: flex;
+    flex: 1 1 0;
+}
+
+/* GRÁFICO DE BARRAS + ALERTAS */
+
+#graficos_inferiores {
+    display: flex;
+    gap: 20px;
+    flex: 1.1 1 0;
+}
+
+#graficos_inferiores .grafico {
+    flex: 1;
+}
+
+#graficos_inferiores .grafico_largo {
+    flex: 1.65;
+}
+
+/* REGISTRO DE ALERTAS */
+
+.alertas {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-grow: 1;
+    gap: 10px;
+
+    padding: 12px;
+}
+
+.alerta {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    max-height: 84px;
+    gap: 12px;
+
+    padding: 10px 14px;
+    border-radius: 5px;
+    border-left: 4px solid var(--amarelo_claro);
+}
+
+.alerta_atencao {
+    background-color: var(--fundo_alerta_atencao, #fff0b3);
+    border-left-color: var(--amarelo_claro);
+}
+
+.alerta_critico {
+    background-color: var(--fundo_alerta_critico, #ffd5cf);
+    border-left-color: var(--vermelho, #e5533d);
+}
+
+.alerta_icone {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+
+    fill: none;
+    stroke: var(--azul_escuro);
+    stroke-width: 2;
+}
+
+.alerta_texto {
+    display: flex;
+    flex-direction: column;
+
+    font-size: 15px;
+    color: var(--azul_escuro);
+}

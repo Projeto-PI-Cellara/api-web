@@ -13,9 +13,10 @@ const HOST_APP = process.env.APP_HOST;
 const app = express();
 
 const indexRouter = require("./src/routes/index");
-const codigoAtivacaoRouter = require("./src/routes/codigoAtivacaoRoute")
+const codigoAtivacaoRouter = require("./src/routes/codigoAtivacaoRoute");
 const usuarioRouter = require("./src/routes/usuarioRoute");
-const capturaRouter = require("./src/routes/capturaRoute")
+const capturaRouter = require("./src/routes/capturaRoute");
+const dashboard = require("./src/routes/dashboardRoute")
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -27,6 +28,7 @@ app.use("/", indexRouter);
 app.use("/codigosAtivacao", codigoAtivacaoRouter)
 app.use("/capturas", capturaRouter)
 app.use("/usuarios", usuarioRouter);
+app.use("/dashboard", dashboard);
 
 
 app.listen(PORTA_APP, function () {

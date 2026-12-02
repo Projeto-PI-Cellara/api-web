@@ -1,12 +1,24 @@
 const database = require("../database/config");
 
-function buscarSlPorSetor(){
+function buscarSlPorSetor(setorId) {
   const instrucaoSql = `
-    CALL buscarSoilingLossPorSetor(1);
+    CALL buscarSoilingLossPorSetor(${setorId});
   `;
-  return database.executar(instrucaoSql)
+  return database.executar(instrucaoSql);
+}
+
+function buscarPotenciaDesperdicada(setorId) {
+  const instrucaoSql = `
+    SELECT tipo_sensor, irradiancia, potencia_placa
+    FROM vw_captura_por_tipo
+    WHERE setor_id = ${setorId}
+    ORDER BY dthr_registro DESC
+    LIMIT 2;
+  `;
+  return database.executar(instrucaoSql);
 }
 
 module.exports = {
-  buscarSlPorSetor
-}
+  buscarSlPorSetor,
+  buscarPotenciaDesperdicada,
+};

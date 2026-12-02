@@ -3,8 +3,13 @@ const router = express.Router();
 
 const dashboardController = require("../controllers/dashboardController");
 
-router.get("/kpi-bloqueamento", (req, res) => {
+router.get("/kpi-bloqueamento/:setorId", (req, res) => {
   dashboardController.buscarSlPorSetor(req, res);
 });
+
+router.get("/kpi-potencia/:setorId", (req, res) => {
+  dashboardController.buscarPotenciaDesperdicada(req, res)
+}) 
+
 
 module.exports = router;

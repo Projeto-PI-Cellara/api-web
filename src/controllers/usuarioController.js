@@ -12,11 +12,10 @@ function autenticar(req, res) {
     usuarioModel
       .autenticarUsuario(email, senha)
       .then((resultadoAutenticar) => {
-        if (resultadoAutenticar.length == 1) {
+        if (resultadoAutenticar.length >= 1) {
           console.log(resultadoAutenticar);
           res.status(200).json(resultadoAutenticar);
-        }
-        if (resultadoAutenticar.length == 0) {
+        } else {
           res.status(400).json({ mensagem: "Email e/ou senha inválido(s)" });
         }
       })

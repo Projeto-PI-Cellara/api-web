@@ -10,11 +10,15 @@ function cadastrarUsuario(nome, email, senha, admin, fk_empresa) {
 
 function autenticarUsuario(email, senha) {
   const instrucaoSql = `
-      SELECT u.id, u.nome, u.email, u.administrador, u.fk_empresa, e.nome_fantasia
+      SELECT u.id AS usuario_id, u.nome, u.email, u.administrador, 
+        u.fk_empresa, e.nome_fantasia, s.id AS setores_ids, s.nome AS setores_nomes 
       FROM usuario u JOIN empresa e 
         ON u.fk_empresa = e.id
+      JOIN setor s
+		    ON s.fk_empresa = e.id
       WHERE email = '${email}' AND senha = SHA2('${senha}', 256);
     `;
+
   return database.executar(instrucaoSql);
 }
 

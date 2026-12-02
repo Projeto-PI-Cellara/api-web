@@ -24,24 +24,36 @@ function login() {
     .then((resposta) => {
       if (resposta.ok) {
         resposta.json().then((json) => {
-          sessionStorage.setItem("ID_USUARIO", json[0].id);
-          sessionStorage.setItem("NOME_USUARIO", json[0].nome);
-          sessionStorage.setItem("EMAIL_USUARIO", json[0].email);
-          sessionStorage.setItem("ADM_USUARIO", json[0].administrador);
-          sessionStorage.setItem("FK_EMPRESA", json[0].fk_empresa);
-          sessionStorage.setItem("NOME_EMPRESA", json[0].nome_fantasia);
+          const usuario = json[0];
+          let setores = [];
 
-          const nome = String(json[0].nome).split(" ");
+          for (let i = 0; i < json.length; i++) {
+            setores.push({
+              id: json[i].setores_ids,
+              nome: json[i].setores_nomes
+            });
+          }
+          console.log(setores);
+
+          sessionStorage.setItem("ID_USUARIO", usuario.usuario_id);
+          sessionStorage.setItem("NOME_USUARIO", usuario.nome);
+          sessionStorage.setItem("EMAIL_USUARIO", usuario.email);
+          sessionStorage.setItem("ADM_USUARIO", usuario.administrador);
+          sessionStorage.setItem("FK_EMPRESA", usuario.fk_empresa);
+          sessionStorage.setItem("NOME_EMPRESA", usuario.nome_fantasia);
+          sessionStorage.setItem("SETORES", JSON.stringify(setores));
+
+          const nome = String(usuario.nome).split(" ");
           alertMessage("success", `Bem vindo ${nome[0]}`);
         });
-        
+
         setTimeout(() => {
           window.location = "../dashboard_new.html";
         }, 1000);
       } else {
-        return resposta.json().then(json => {
+        return resposta.json().then((json) => {
           alertMessage("error", json.mensagem);
-        })
+        });
       }
     })
     .catch((error) => {

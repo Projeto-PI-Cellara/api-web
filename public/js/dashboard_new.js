@@ -144,47 +144,49 @@ function plotarUltimoSlPorSetor() {
             }
         }
     });
+
+    plotarAlertasPorSetor(ultimoSlPorSetorMock);
+    atualizarUltimoSlPorSetor(ultimoSlPorSetorMock)
 }
 
-function plotarAlertasPorSetor() {
-    const classificacao = [
-        {
-            nivel: "crítico",
-            limite: 10,
-            classe: "critico",
-            imagem: "./assets/icons/Ícone Circular de Cancelar Rosa.png",
+function plotarAlertasPorSetor(slPorSetor) {
+    const classificacao = {
+        "crítico": {
+            classe: "alerta_critico",
+            imagem: "assets/icons/error.png",
             mensagem: "Limpeza urgente no"
         },
-        {
-            nivel: "atenção",
-            limite: 5,
-            classe: "atencao",
-            imagem: "./assets/icons/icone-alerta.png",
+        "atenção": {
+            classe: "alerta_atencao",
+            imagem: "assets/icons/warning.png",
             mensagem: "Sujeira acumulada no"
         }
-    ];
+    };
 
     let divAlerta = "";
-    for (let i = 0; i < alertaPorSl.length; i++) {
-        const soilingLoss = alertaPorSl[i];
-        const alerta = soilingLoss.alerta;
+    for (let i = 0; i < slPorSetor.length; i++) {
+        const setor = slPorSetor[i];
 
-        let alertaClassificado
-        for (let i = 0; i < classificacao.length; i++) {
-            if (alerta == classificacao[i].nivel) {
-                alertaClassificado = classificacao[i];
-            }
+        let nivel
+        if (setor.valor > 10) {
+            nivel = "crítico";
+        } else if (setor.valor > 5) {
+            nivel = "atenção";
+        } else {
+            continue
         }
 
-        divAlerta += `
-                <div class="alerta ${alertaClassificado.classe}">
-                    <img src="${alertaClassificado.imagem}" alt="${alertaClassificado.alerta}">
-                    <div>
-                        <strong>${alertaClassificado.nivel.toUpperCase()}</strong><br>
-                        ${alertaClassificado.mensagem} <strong>setor ${soilingLoss.setor_nome}.</strong>
-                    </div>
+        const alerta = classificacao[nivel];
+
+        divAlerta = `
+            <div class="alerta ${alerta.classe}">
+                <img src="${alerta.imagem}" alt="${nivel}">
+                <div>
+                    <strong>${nivel.toUpperCase()}</strong><br>
+                    ${alerta.mensagem} <strong>${setor.setor_nome}</strong>
+                    (${setor.valor}%).
                 </div>
-                `;
+            </div>` + divAlerta;
     }
 
     alertas.innerHTML = divAlerta || "<p>Nenhum alerta no momento.</p>";
@@ -192,7 +194,6 @@ function plotarAlertasPorSetor() {
 
 plotarSlPorSetor()
 plotarUltimoSlPorSetor()
-plotarAlertasPorSetor()
 
 // Mocka o dat-acqu-ino <----------- remova depois da integração com o banco!
 function gerarProximoRegistroMock() {
@@ -241,12 +242,79 @@ function atualizarSlPorSetor(slAntigos) {
 
         grafSlPorSetor.update();
     }
-    //      });
-    //     }
 
     setTimeout(() => atualizarSlPorSetor(slNovos), 2000);
+    //         });
+    //     }
+    // })
+    // .catch(function (error) {
+    //     console.error(`Erro na obtenção dos dados p/ gráfico: ${error.message}`);
+    // });
+}
+
+// Mocka o dat-acqu-ino <----------- remova depois da integração com o banco!
+function gerarProximoUltimoSlMock() {
+    const novosSlMock = []
+
+    for (let i = 0; i < ultimoSlPorSetorMock.length; i++) {
+        const setor = ultimoSlPorSetorMock[i];
+
+        let proximoValor = Number((setor.valor + 0.1 + Math.random() * 0.3).toFixed(2));
+        if (proximoValor > 14.8) proximoValor = 1.2;
+
+        setor.valor = proximoValor;
+        novosSlMock.push({ ...setor });
+    }
+
+    return novosSlMock
+}
+
+// Essa função praticamente já tem um fetch feito! Basta descomentar as linhas e remover a linha que mocka o fetch!
+function atualizarUltimoSlPorSetor(slAntigos) {
+    // fetch(`/soilingLoss/listar/ultimoSlPorSetor`, { cache: 'no-store' }).then(function (response) {
+    //     if (response.ok) {
+    //         response.json().then(function (slNovos) {
+    const slNovos = gerarProximoUltimoSlMock(); // Mocka o fetch <----------- remova depois da integração com o banco!
+
+    let novoValorAtualizou = false
+    for (let i = 0; i < slNovos.length; i++) {
+        if (slNovos[i].valor != slAntigos[i].valor) {
+            novoValorAtualizou = true;
+        }
+    }
+
+    if (novoValorAtualizou) {
+        plotarAlertasPorSetor(slNovos);
+
+        const labels = [];
+        const data = [];
+        const backgroundColor = [];
+
+        for (let i = 0; i < slNovos.length; i++) {
+            const soilingLoss = slNovos[i];
+
+            labels.push(soilingLoss.setor_nome);
+            data.push(soilingLoss.valor);
+
+            // mesma regra de cores do plotarUltimoSlPorSetor
+            if (soilingLoss.valor > 10) {
+                backgroundColor.push('rgba(239, 68, 68, 0.9)');
+            } else {
+                backgroundColor.push('rgba(54, 90, 215, 0.85)');
+            }
+        }
+
+        graficoBarras.data.labels = labels;
+        graficoBarras.data.datasets[0].data = data;
+        graficoBarras.data.datasets[0].backgroundColor = backgroundColor;
+        graficoBarras.update();
+    }
+
+    setTimeout(() => atualizarUltimoSlPorSetor(slNovos), 2000);
+    //         });
+    //     }
     // })
     //     .catch(function (error) {
-    //         console.error(`Erro na obtenção dos dados p/ gráfico: ${error.message}`);
+    //         console.error(`Erro na obtenção dos dados p/ gráfico de colunas: ${error.message}`);
     //     });
 }

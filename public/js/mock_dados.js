@@ -365,32 +365,16 @@ const slPorSetorMock = [
     { dthr_registro: "2025-12-01T00:00:00.000Z", valor: 1.72 },
     { dthr_registro: "2025-11-30T00:00:00.000Z", valor: 1.2 }
 ];
+
 const ultimoSlPorSetorMock = [
-    { setor_nome: 'Setor A', valor: 4.5 },
-    { setor_nome: 'Setor B', valor: 7.8 },
-    { setor_nome: 'Setor C', valor: 9.6 },
-    { setor_nome: 'Setor D', valor: 3.0 },
-    { setor_nome: 'Setor E', valor: 14.6 }
+    { setor_id: 1, setor_nome: 'Setor A', valor: 4.5 },
+    { setor_id: 2, setor_nome: 'Setor B', valor: 7.8 },
+    { setor_id: 3, setor_nome: 'Setor C', valor: 9.6 },
+    { setor_id: 4, setor_nome: 'Setor D', valor: 3.0 },
+    { setor_id: 5, setor_nome: 'Setor E', valor: 14.6 }
 ];
 
-const alertaPorSl = [
-    { setor_nome: 'A', alerta: 'atenção' },
-    { setor_nome: 'B', alerta: 'atenção' },
-    { setor_nome: 'C', alerta: 'atenção' },
-    { setor_nome: 'E', alerta: 'crítico' },
-    { setor_nome: 'B', alerta: 'crítico' },
-    { setor_nome: 'A', alerta: 'atenção' },
-    { setor_nome: 'B', alerta: 'atenção' },
-    { setor_nome: 'C', alerta: 'atenção' },
-    { setor_nome: 'C', alerta: 'atenção' },
-    { setor_nome: 'E', alerta: 'crítico' },
-    { setor_nome: 'B', alerta: 'crítico' },
-    { setor_nome: 'A', alerta: 'atenção' },
-    { setor_nome: 'A', alerta: 'atenção' },
-    { setor_nome: 'A', alerta: 'crítico' },
-    { setor_nome: 'A', alerta: 'atenção' },
-    { setor_nome: 'A', alerta: 'atenção' }
-];
+const alertasPorSlMock = [];
 
 function labelMesData(data) {
     if (data.getUTCDate() === 1) {

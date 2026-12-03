@@ -36,9 +36,26 @@ function buscarPotenciaDesperdicada(req, res) {
   }
 }
 
+function buscarDiasLimpeza(req, res) {
+  const setorId = Number(req.params.setorId)
 
+  if (setorId === undefined) {
+    res.status(400).json({ mensagem: "setorId inválido"});
+  } else {
+    dashboardModel
+    .buscarDiasLimpeza(setorId)
+    .then((resultado) => {
+      res.status(200).json(resultado);
+    })
+    .catch((error) => {
+      console.log(error);
+      res.status(500);
+    });
+  }
+}
 
 module.exports = {
   buscarSlPorSetor,
-  buscarPotenciaDesperdicada
+  buscarPotenciaDesperdicada,
+  buscarDiasLimpeza
 };

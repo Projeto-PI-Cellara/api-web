@@ -367,3 +367,140 @@ function atualizarDashboard() {
 }
 
 atualizarDashboard()
+
+const select = document.getElementById("sel_setor");
+const setores = JSON.parse(sessionStorage.getItem("SETORES"));
+
+for (let i = 0; i < setores.length; i++) {
+  const setor = setores[i];
+  select.innerHTML += `<option value="${setor.id}">Setor ${setor.nome}</option>`;
+}
+
+function buscarSlPorSetor(setorId) {
+  const kpiSoilingAtual = document.getElementById("kpi_soiling_atual");
+  const kpiSoilingPassado = document.getElementById("kpi_soiling_passado");
+
+  fetch(`/dashboard/kpi-bloqueamento/${setorId}`)
+    .then((res) => {
+      if (res.ok) {
+        return res.json().then((json) => {
+          const soilingAtual = json[0][0].soiling_loss_atual;
+          const soilingPassado = json[0][0].soiling_loss_passado;
+
+          if (soilingPassado === null || soilingPassado === 0) {
+            kpiSoilingPassado.innerHTML = "--";
+          }
+          if (soilingAtual === null || soilingAtual === 0) {
+            kpiSoilingAtual.innerHTML = "--";
+          }
+          kpiSoilingPassado.innerHTML = `${soilingPassado}%`;
+          kpiSoilingAtual.innerHTML = `${soilingAtual}%`;
+        });
+      } else {
+        return res.json().then((json) => {
+          console.log(json);
+        });
+      }
+    })
+    .catch((error) => {
+      console.log(error);
+    });
+}
+
+function buscarPotenciaDesperdicada(setorId) {
+  const PR = 0.8
+
+  fetch(`/dashboard/kpi-potencia/${setorId}`)
+    .then((res) => {
+      if (res.ok) {
+        res.json().then((resultado) => {
+          let irrControle = 0;
+          let irrSujeira = 0;
+
+          for (let i = 0; i < resultado.length; i++) {
+            if (resultado[i].tipo_sensor == "controle") {
+              irrControle = resultado[i].irradiancia;
+            } else if (resultado[i].tipo_sensor == "sujeira") {
+              irrSujeira = resultado[i].irradiancia;
+            }
+          }
+
+          const potenciaPlaca = resultado[0].potencia_placa;
+
+          const esperada = (irrControle / 1000) * potenciaPlaca * PR;
+          const real = (irrSujeira / 1000) * potenciaPlaca * PR;
+          const diferencaPotencia = esperada - real
+          const percentual = ((esperada - real) / esperada) * 100;
+
+          potencia_esperada.innerHTML = `${esperada.toFixed(0)} W`;
+          potencia_real.innerHTML = `${real.toFixed(0)} W`;
+          diferenca_potencia.innerHTML = `${diferencaPotencia.toFixed(0)} W`
+          texto_percentual.innerHTML = `${percentual.toFixed(0)}%`;
+        });
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+    });
+}
+
+const LIMITE = 10 // % de soiling loss em que a limpeza é recomendada
+
+function buscarDiasLimpeza(setorId) {
+  fetch(`/dashboard/kpi-dias-limpeza/${setorId}`)
+    .then(res => {
+      if (res.ok) {
+        res.json().then(resultado => {
+          if (resultado.length < 2) {
+            dias_limpeza.innerHTML = "--"
+            return
+          }
+
+          const primeira = resultado[0]
+          const ultima = resultado[resultado.length - 1]
+
+          const dataPrimeira = new Date(primeira.dthr_registro)
+          const dataUltima = new Date(ultima.dthr_registro)
+          const diasPassados = (dataUltima - dataPrimeira) / (1000 * 60 * 60 * 24)
+
+          const aumento = ultima.soiling_loss - primeira.soiling_loss
+
+          if (diasPassados < 1 || aumento <= 0) {
+            dias_limpeza.innerHTML = "--"
+            return
+          }
+
+          const taxaPorDia = aumento / diasPassados
+          let diasRestantes = (LIMITE - ultima.soiling_loss) / taxaPorDia
+
+          if (diasRestantes < 0) {
+            diasRestantes = 0
+          }
+
+          // data da limpeza no formato dd/mm/aaaa, sem usar new Date
+          const partes = primeira.dthr_ultima_limpeza.substring(0, 10).split("-")
+          const dataLimpeza = partes[2] + "/" + partes[1] + "/" + partes[0]
+
+          // troque pelos ids do seu HTML
+          dias_limpeza.innerHTML = Math.round(diasRestantes) + " dias"
+          texto_ultima_limpeza.innerHTML = `Calculada desde a última limpeza (${dataLimpeza})`
+        })
+      }
+    })
+    .catch(erro => console.log(erro))
+}
+
+function atualizarKpi() {
+  buscarSlPorSetor(select.value);
+  buscarPotenciaDesperdicada(select.value);
+  buscarDiasLimpeza(select.value)
+}
+
+window.onload = () => {
+  select.addEventListener("change", atualizarKpi);
+  select.addEventListener("change", buscarPotenciaDesperdicada);
+  select.addEventListener("change", buscarDiasLimpeza);
+  atualizarKpi();
+  buscarPotenciaDesperdicada()
+  buscarDiasLimpeza()
+};

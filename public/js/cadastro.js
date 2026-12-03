@@ -1,6 +1,26 @@
 const iconError = `<i class="ph ph-warning-circle"></i>`;
 const iconSuccess = `<i class="ph ph-check-circle"></i>`;
 
+
+function buscarCodigoAtivacao() {
+  const codAtivacao = ipt_codigo_ativacao.value.trim().toUpperCase();
+  return fetch("/codigosAtivacao/buscar")
+    .then((res) => res.json())
+    .then((dados) => {
+      for (let i = 0; i < dados.length; i++) {
+        if (dados[i].texto === codAtivacao) {
+          const empresaId = dados[i].empresa_id;
+          console.log(dados[i].empresa_id);
+          return empresaId;
+        }
+      }
+      return 0;
+    })
+    .catch((error) => {
+      console.log(error);
+    });
+}
+
 function cadastrar() {
   const nomeCompleto = ipt_nome.value;
   const email = ipt_email.value;
@@ -15,32 +35,39 @@ function cadastrar() {
     return;
   }
 
-  fetch("/usuarios/cadastrar", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      nome: nomeCompleto,
-      email: email,
-      senha: senha,
-      admin: 0,
-      fk_empresa: 1,
-    }),
-  })
-    .then((resposta) => {
-      console.log(resposta);
-
-      if (resposta.ok) {
-        alertMessage("success", "Cadastro realizado com sucesso!");
-        setTimeout(() => {
-          window.location = "../login.html";
-        }, 1500);
-      } else {
-        return resposta.json().then((json) => {
-          alertMessage("error", json.mensagem);
-        });
+  buscarCodigoAtivacao()
+    .then((empresaId) => {
+      if (empresaId === 0) {
+        alertMessage("error", "Código de ativação inválido");
+        return;
       }
+
+      fetch("/usuarios/cadastrar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          nome: nomeCompleto,
+          email: email,
+          senha: senha,
+          admin: 0,
+          fk_empresa: empresaId,
+        }),
+      }).then((resposta) => {
+        console.log(resposta);
+
+        if (resposta.ok) {
+          alertMessage("success", "Cadastro realizado com sucesso!");
+          setTimeout(() => {
+            window.location = "../login.html";
+          }, 1500);
+        } else {
+          return resposta.json().then((json) => {
+            alertMessage("error", json.mensagem);
+          });
+        }
+      });
     })
     .catch((error) => {
       console.log(error);

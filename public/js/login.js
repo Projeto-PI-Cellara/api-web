@@ -48,7 +48,7 @@ function login() {
         });
 
         setTimeout(() => {
-          window.location = "../dashboard_new.html";
+          window.location = "../dashboard.html";
         }, 1000);
       } else {
         return resposta.json().then((json) => {

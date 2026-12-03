@@ -60,8 +60,10 @@
   color: var(--azul_escuro);
 }
 
-#info img {
-  width: 20px;
+#info i, a {
+  font-size: 20px;
+  text-decoration: none;
+  color: var(--preto);
 }
 
 .card_simulador .formulario input,

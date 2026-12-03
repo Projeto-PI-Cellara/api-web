@@ -367,6 +367,7 @@ function listarAlertas() {
         })
         .then(resposta => {
             alertas = resposta
+            console.log("resposta:" + resposta)
         })
         .catch(erro => {
             console.error(erro.message);
@@ -445,7 +446,7 @@ function plotarAlertasPorSetor() {
             </div>` + divAlerta;
     }
 
-    alertas.innerHTML = divAlerta || "<p>Nenhum alerta no momento.</p>";
+    div_alertas.innerHTML = divAlerta || "<p>Nenhum alerta no momento.</p>";
 }
 
 function atualizarDashboard() {

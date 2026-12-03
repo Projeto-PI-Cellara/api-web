@@ -324,7 +324,7 @@ select {
 
 /* REGISTRO DE ALERTAS */
 
-#alertas {
+#div_alertas {
     display: flex;
     flex-direction: column;
     flex-grow: 1;

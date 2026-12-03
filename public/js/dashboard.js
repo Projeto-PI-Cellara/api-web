@@ -274,51 +274,50 @@ function buscarDiasLimpeza() {
                 res.json().then(resultado => {
                     console.log("Dados recebidos:", resultado);
 
-                    const registroSl = resultado
-                    const diasPassados = registroSl.length
-
-                    if (diasPassados < 2) {
-                        dias_limpeza.innerHTML = "--"
-                        return
-                    }
-
-                    const primeira = registroSl[0]
-                    const ultima = registroSl[diasPassados - 1]
-
-                    let taxaPorDia = 0
-                    for (let i = 0; i < diasPassados; i++) {
-                        if(i == 0) {
+                    const todosSl = resultado
+                    
+                    let dthrLimpeza = ""
+                    const variacoesSl = []
+                    for (let i = 0; i < todosSl.length; i++) {
+                        if (i == 0) {
                             continue
                         }
 
-                        const variacaoAtual = Number((registroSl[i].sl - registroSl[i - 1].sl).toFixed(2))
-
+                        const variacaoAtual = Number((todosSl[i - 1].sl - todosSl[i].sl).toFixed(2))
                         console.log(variacaoAtual)
-                        console.log(diasPassados - 1)
-                        taxaPorDia += variacaoAtual/(diasPassados - 1)
-                        console.log(taxaPorDia)
+
+                        if (variacaoAtual >= 0) {
+                            variacoesSl.push(variacaoAtual)
+                        } else {
+                            dthrLimpeza = todosSl[i - 1].dthr_registro
+                            break
+                        }
+                    }
+                    if(dthrLimpeza == ""){
+                        dthrLimpeza = todosSl[todosSl.length - 1].dthr_registro
                     }
 
-                    if (diasPassados < 2) {
+                    const diasPassados = variacoesSl.length
+
+                    if (diasPassados < 1) {
                         dias_limpeza.innerHTML = "--"
                         return
                     }
 
-                    let diasRestantes = (LIMITE - ultima.sl) / taxaPorDia
+                    let taxaPorDia = 0
+                    for (let i = 0; i < diasPassados; i++) {
+                        taxaPorDia += variacoesSl[i] / diasPassados
+                    }
 
+                    let diasRestantes = (LIMITE - todosSl[0].sl) / taxaPorDia
                     if (diasRestantes < 0) {
                         diasRestantes = 0
                     }
 
-                    // data da limpeza no formato dd/mm/aaaa, sem usar new Date
-                    const partes = primeira.dthr_ultima_limpeza.substring(0, 10).split("-")
-                    const dataLimpeza = partes[2] + "/" + partes[1] + "/" + partes[0]
-
-                    // troque pelos ids do seu HTML
+                    const partesDataLimpeza = dthrLimpeza.substring(0, 10).split("-")
+                    const dataLimpeza = partesDataLimpeza[2] + "/" + partesDataLimpeza[1] + "/" + partesDataLimpeza[0]
                     dias_limpeza.innerHTML = Math.round(diasRestantes) + " dias"
                     texto_ultima_limpeza.innerHTML = `Calculada desde a última limpeza (${dataLimpeza})`
-
-                    console.log(diasRestantes)
                 })
             }
         })

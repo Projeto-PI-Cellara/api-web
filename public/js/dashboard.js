@@ -378,7 +378,7 @@ function plotarSlPorSetor() {
     const slData = [];
 
     for (let i = slPorSetor.length - 1; i >= 0; i--) {
-        const soilingLoss = slPorSetorMock[i];
+        const soilingLoss = slPorSetor[i];
 
         labels.push(labelMesData(new Date(soilingLoss.dthr_registro)));
         slData.push(soilingLoss.valor);

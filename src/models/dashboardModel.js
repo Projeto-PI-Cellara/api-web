@@ -18,7 +18,16 @@ function buscarPotenciaDesperdicada(setorId) {
   return database.executar(instrucaoSql);
 }
 
+function buscarDiasLimpeza(setorId) {
+  const instrucaoSql = `
+    SELECT * FROM vw_sl_pos_limpeza
+    WHERE setor_id = ${setorId};
+  `
+  return database.executar(instrucaoSql)
+}
+
 module.exports = {
   buscarSlPorSetor,
   buscarPotenciaDesperdicada,
+  buscarDiasLimpeza
 };

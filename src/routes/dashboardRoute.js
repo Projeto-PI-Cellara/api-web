@@ -11,5 +11,9 @@ router.get("/kpi-potencia/:setorId", (req, res) => {
   dashboardController.buscarPotenciaDesperdicada(req, res)
 }) 
 
+router.get("/kpi-dias-limpeza/:setorId", (req, res) => {
+  dashboardController.buscarDiasLimpeza(req, res)
+}) 
+
 
 module.exports = router;

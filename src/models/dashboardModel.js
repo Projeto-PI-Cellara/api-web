@@ -2,7 +2,7 @@ const database = require("../database/config");
 
 function buscarSlPorSetor(setorId) {
   const instrucaoSql = `
-    CALL buscarSoilingLossPorSetor(${setorId});
+    CALL buscar_sl_por_setor(${setorId});
   `;
   return database.executar(instrucaoSql);
 }
@@ -26,8 +26,34 @@ function buscarDiasLimpeza(setorId) {
   return database.executar(instrucaoSql)
 }
 
+function listarSlPorSetor(setorId) {
+  const instrucaoSql = `
+    CALL listar_sl_por_setor(${setorId});
+  `;
+  return database.executar(instrucaoSql)
+}
+
+
+function listarultimosSl() {
+  const instrucaoSql = `
+    SELECT * FROM vw_ultimos_sl;
+  `;
+  return database.executar(instrucaoSql)
+}
+
+function listaralertas() {
+  const instrucaoSql = `  
+    SELECT * FROM vw_registro_alertas;
+  `;
+  return database.executar(instrucaoSql);
+}
+
+
 module.exports = {
   buscarSlPorSetor,
   buscarPotenciaDesperdicada,
-  buscarDiasLimpeza
+  buscarDiasLimpeza,
+  listarSlPorSetor,
+  listarultimosSl,
+  listaralertas
 };

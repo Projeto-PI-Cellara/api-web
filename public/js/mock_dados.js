@@ -1,3 +1,48 @@
+function labelMesData(data) {
+    if (data.getUTCDate() === 1) {
+        if (data.getUTCMonth() === 0) {
+            return 'jan';
+        } else if (data.getUTCMonth() === 1) {
+            return 'fev';
+        } else if (data.getUTCMonth() === 2) {
+            return 'mar';
+        } else if (data.getUTCMonth() === 3) {
+            return 'abr';
+        } else if (data.getUTCMonth() === 4) {
+            return 'mai';
+        } else if (data.getUTCMonth() === 5) {
+            return 'jun';
+        } else if (data.getUTCMonth() === 6) {
+            return 'jul';
+        } else if (data.getUTCMonth() === 7) {
+            return 'ago';
+        } else if (data.getUTCMonth() === 8) {
+            return 'set';
+        } else if (data.getUTCMonth() === 9) {
+            return 'out';
+        } else if (data.getUTCMonth() === 10) {
+            return 'nov';
+        } else if (data.getUTCMonth() === 11) {
+            return 'dez';
+        }
+    }
+    return ``
+}
+
+const setoresUsuarioMock = [
+    { id: 1, nome: "A" },
+    { id: 2, nome: "B" },
+    { id: 3, nome: "C" },
+    { id: 4, nome: "D" },
+    { id: 5, nome: "E" }
+]
+
+
+
+/* MOCKS DO FETCH */
+
+// slPorSetorMock
+
 const slPorSetorMock = [
     { dthr_registro: "2026-11-29T00:00:00.000Z", valor: 7.44 },
     { dthr_registro: "2026-11-28T00:00:00.000Z", valor: 6.92 },
@@ -366,7 +411,31 @@ const slPorSetorMock = [
     { dthr_registro: "2025-11-30T00:00:00.000Z", valor: 1.2 }
 ];
 
-const ultimoSlPorSetorMock = [
+function atualizarSlPorSetorMock() {
+    if (slPorSetor.length == 0) {
+        slPorSetor = slPorSetorMock
+    }
+
+    const ultimo = slPorSetorMock[0];
+
+    const proximaData = new Date(ultimo.dthr_registro);
+    proximaData.setUTCDate(proximaData.getUTCDate() + 1);
+
+    let proximoValor = Number((ultimo.valor + 0.52).toFixed(2))
+    if (proximoValor > 12.12) proximoValor = 1.2;
+
+    slPorSetorMock.unshift({
+        dthr_registro: proximaData.toISOString(),
+        valor: proximoValor
+    });
+    slPorSetorMock.pop();
+}
+
+
+// ultimosSlMock e alertasMock
+
+const alertasMock = [];
+const ultimosSlMock = [
     { setor_id: 1, setor_nome: 'Setor A', valor: 4.5 },
     { setor_id: 2, setor_nome: 'Setor B', valor: 7.8 },
     { setor_id: 3, setor_nome: 'Setor C', valor: 9.6 },
@@ -374,35 +443,37 @@ const ultimoSlPorSetorMock = [
     { setor_id: 5, setor_nome: 'Setor E', valor: 14.6 }
 ];
 
-const alertasPorSlMock = [];
-
-function labelMesData(data) {
-    if (data.getUTCDate() === 1) {
-        if (data.getUTCMonth() === 0) {
-            return 'jan';
-        } else if (data.getUTCMonth() === 1) {
-            return 'fev';
-        } else if (data.getUTCMonth() === 2) {
-            return 'mar';
-        } else if (data.getUTCMonth() === 3) {
-            return 'abr';
-        } else if (data.getUTCMonth() === 4) {
-            return 'mai';
-        } else if (data.getUTCMonth() === 5) {
-            return 'jun';
-        } else if (data.getUTCMonth() === 6) {
-            return 'jul';
-        } else if (data.getUTCMonth() === 7) {
-            return 'ago';
-        } else if (data.getUTCMonth() === 8) {
-            return 'set';
-        } else if (data.getUTCMonth() === 9) {
-            return 'out';
-        } else if (data.getUTCMonth() === 10) {
-            return 'nov';
-        } else if (data.getUTCMonth() === 11) {
-            return 'dez';
-        }
+function atualizarultimosSlMock() {
+    if (ultimosSl.length == 0) {
+        ultimosSl = ultimosSlMock
+        alertas = alertasMock
     }
-    return ``
+
+    for (let i = 0; i < ultimosSlMock.length; i++) {
+        const slPorSetor = ultimosSlMock[i];
+
+        let proximoValor = Number((slPorSetor.valor + 0.1 + Math.random() * 0.3).toFixed(2));
+
+        let tipoAlerta
+        if (proximoValor >= 10) {
+            tipoAlerta = "crítico"
+        } else if (proximoValor >= 5) {
+            tipoAlerta = "atenção"
+        }
+
+        if (tipoAlerta) {
+            alertas.push({
+                setor_id: slPorSetor.setor_id,
+                setor_nome: slPorSetor.setor_nome,
+                tipo: tipoAlerta,
+                soiling_loss: slPorSetor.valor,
+                dthr_registro: new Date(Date.now() - Math.random() * 365 * 864e5).toISOString().slice(0, 10)
+            })
+        }
+
+        if (proximoValor > 14.8) proximoValor = 1.2;
+
+        slPorSetor.valor = proximoValor;
+    }
 }
+

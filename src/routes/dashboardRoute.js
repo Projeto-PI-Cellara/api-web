@@ -15,5 +15,18 @@ router.get("/kpi-dias-limpeza/:setorId", (req, res) => {
   dashboardController.buscarDiasLimpeza(req, res)
 }) 
 
+router.get("/listaSlPorSetor/:setorId", (req, res) => {
+  dashboardController.listarSlPorSetor(req, res);
+});
+
+
+router.get("/listaUltimosSl", (req, res) => {
+  dashboardController.listarultimosSl(req, res);
+});
+
+
+router.get("/listaAlertas", (req, res) => {
+  dashboardController.listaralertas(req, res);
+});
 
 module.exports = router;

@@ -1,4 +1,17 @@
-const MOCKADO = true;
+const MOCKADO = false;
+
+const selSetor = document.getElementById("sel_setor")
+const LIMITE = 10
+
+let setoresUsuario = JSON.parse(sessionStorage.getItem("SETORES"));
+if (MOCKADO) {
+    setoresUsuario = setoresUsuarioMock
+}
+
+let setorId
+let slPorSetor = []
+let ultimosSl = []
+let alertas = []
 
 const grafSlPorSetor = new Chart(graf_sl_por_setor.getContext('2d'), {
     type: 'line',
@@ -84,7 +97,7 @@ const grafSlPorSetor = new Chart(graf_sl_por_setor.getContext('2d'), {
     ]
 });
 
-const grafUltimoSlPorSetor = new Chart(graf_ultimo_sl_por_setor.getContext('2d'), {
+const grafultimosSl = new Chart(graf_ultimo_sl_por_setor.getContext('2d'), {
     type: 'bar',
     data: {
         labels: [],
@@ -166,19 +179,154 @@ const grafUltimoSlPorSetor = new Chart(graf_ultimo_sl_por_setor.getContext('2d')
     ]
 });
 
-let slPorSetor = []
-let ultimoSlPorSetor = []
-let alertasPorSl = []
+function buscarSetores() {
+    for (let i = 0; i < setoresUsuario.length; i++) {
+        const setor = setoresUsuario[i];
+        selSetor.innerHTML += `<option value="${setor.id}">Setor ${setor.nome}</option>`;
+    }
+
+    setorId = selSetor.value
+}
 
 function obterDados() {
     if (MOCKADO) {
-        buscarSlPorSetorMock()
-        buscarUltimoSlPorSetorMock()
-
-        return
+        atualizarSlPorSetorMock()
+        atualizarultimosSlMock()
+    } else {
+        listarSlPorSetor()
+        listarUltimosSl()
+        listarAlertas()
     }
+}
 
-    fetch(`/dashboard/slPorSetor/${idEmpresa}`)
+function buscarSlPorSetor() {
+    const kpiSoilingAtual = document.getElementById("kpi_soiling_atual");
+    const kpiSoilingPassado = document.getElementById("kpi_soiling_passado");
+
+    fetch(`/dashboard/kpi-bloqueamento/${setorId}`)
+        .then((res) => {
+            if (res.ok) {
+                return res.json().then((json) => {
+                    const soilingAtual = json[0][0].sl_atual;
+                    const soilingPassado = json[0][0].sl_passado;
+
+                    if (soilingPassado === null || soilingPassado === 0) {
+                        kpiSoilingPassado.innerHTML = "--";
+                    }
+                    if (soilingAtual === null || soilingAtual === 0) {
+                        kpiSoilingAtual.innerHTML = "--";
+                    }
+                    kpiSoilingPassado.innerHTML = `${soilingPassado}%`;
+                    kpiSoilingAtual.innerHTML = `${soilingAtual}%`;
+                });
+            } else {
+                return res.json().then((json) => {
+                    console.log(json);
+                });
+            }
+        })
+        .catch((error) => {
+            console.log(error);
+        });
+}
+
+function buscarPotenciaDesperdicada() {
+    const PR = 0.8
+
+    fetch(`/dashboard/kpi-potencia/${setorId}`)
+        .then((res) => {
+            if (res.ok) {
+                res.json().then((resultado) => {
+                    let irrControle = 0;
+                    let irrSujeira = 0;
+
+                    for (let i = 0; i < resultado.length; i++) {
+                        if (resultado[i].tipo_sensor == "controle") {
+                            irrControle = resultado[i].irradiancia;
+                        } else if (resultado[i].tipo_sensor == "sujeira") {
+                            irrSujeira = resultado[i].irradiancia;
+                        }
+                    }
+
+                    const potenciaPlaca = resultado[0].potencia_placa;
+
+                    const esperada = (irrControle / 1000) * potenciaPlaca * PR;
+                    const real = (irrSujeira / 1000) * potenciaPlaca * PR;
+                    const diferencaPotencia = esperada - real
+                    const percentual = ((esperada - real) / esperada) * 100;
+
+                    potencia_esperada.innerHTML = `${esperada.toFixed(0)} W`;
+                    potencia_real.innerHTML = `${real.toFixed(0)} W`;
+                    diferenca_potencia.innerHTML = `${diferencaPotencia.toFixed(0)} W`
+                    texto_percentual.innerHTML = `${percentual.toFixed(0)}%`;
+                });
+            }
+        })
+        .catch((erro) => {
+            console.log(erro);
+        });
+}
+
+function buscarDiasLimpeza() {
+    fetch(`/dashboard/kpi-dias-limpeza/${setorId}`)
+        .then(res => {
+            if (res.ok) {
+                res.json().then(resultado => {
+                    console.log("Dados recebidos:", resultado);
+
+                    const registroSl = resultado
+                    const diasPassados = registroSl.length
+
+                    if (diasPassados < 2) {
+                        dias_limpeza.innerHTML = "--"
+                        return
+                    }
+
+                    const primeira = registroSl[0]
+                    const ultima = registroSl[diasPassados - 1]
+
+                    let taxaPorDia = 0
+                    for (let i = 0; i < diasPassados; i++) {
+                        if(i == 0) {
+                            continue
+                        }
+
+                        const variacaoAtual = Number((registroSl[i].sl - registroSl[i - 1].sl).toFixed(2))
+
+                        console.log(variacaoAtual)
+                        console.log(diasPassados - 1)
+                        taxaPorDia += variacaoAtual/(diasPassados - 1)
+                        console.log(taxaPorDia)
+                    }
+
+                    if (diasPassados < 2) {
+                        dias_limpeza.innerHTML = "--"
+                        return
+                    }
+
+                    let diasRestantes = (LIMITE - ultima.sl) / taxaPorDia
+
+                    if (diasRestantes < 0) {
+                        diasRestantes = 0
+                    }
+
+                    // data da limpeza no formato dd/mm/aaaa, sem usar new Date
+                    const partes = primeira.dthr_ultima_limpeza.substring(0, 10).split("-")
+                    const dataLimpeza = partes[2] + "/" + partes[1] + "/" + partes[0]
+
+                    // troque pelos ids do seu HTML
+                    dias_limpeza.innerHTML = Math.round(diasRestantes) + " dias"
+                    texto_ultima_limpeza.innerHTML = `Calculada desde a última limpeza (${dataLimpeza})`
+
+                    console.log(diasRestantes)
+                })
+            }
+        })
+        .catch(erro => console.log(erro))
+}
+
+function listarSlPorSetor() {
+    fetch(`/dashboard/listaSlPorSetor/${setorId}`)
         .then(resposta => {
             if (!resposta.ok) {
                 throw new Error("Erro ao buscar slPorSetor: " + resposta.status);
@@ -186,63 +334,44 @@ function obterDados() {
             return resposta.json();
         })
         .then(resposta => {
-            slPorSetor = resposta
+            slPorSetor = resposta[0] // Procedure, que retorna um vetor de vetores
+            plotarSlPorSetor()
         })
         .catch(erro => {
             console.error(erro.message);
-            cont.innerHTML = "<p>Não foi possível carregar o slPorSetor.</p>";
-        });
-
-    fetch(`/dashboard/ultimoSlPorSetor/${idEmpresa}`)
-        .then(resposta => {
-            if (!resposta.ok) {
-                throw new Error("Erro ao buscar ultimoSlPorSetor: " + resposta.status);
-            }
-            return resposta.json();
-        })
-        .then(resposta => {
-            ultimoSlPorSetor = resposta
-        })
-        .catch(erro => {
-            console.error(erro.message);
-            cont.innerHTML = "<p>Não foi possível carregar o ultimoSlPorSetor.</p>";
-        });
-
-    fetch(`/dashboard/alertasPorSl/${idEmpresa}`)
-        .then(resposta => {
-            if (!resposta.ok) {
-                throw new Error("Erro ao buscar alertasPorSl: " + resposta.status);
-            }
-            return resposta.json();
-        })
-        .then(resposta => {
-            alertasPorSl = resposta
-        })
-        .catch(erro => {
-            console.error(erro.message);
-            cont.innerHTML = "<p>Não foi possível carregar o alertasPorSl.</p>";
         });
 }
 
-function buscarSlPorSetorMock() {
-    if (slPorSetor.length == 0) {
-        slPorSetor = slPorSetorMock
-        return
-    }
+function listarUltimosSl() {
+    fetch(`/dashboard/listaUltimosSl`)
+        .then(resposta => {
+            if (!resposta.ok) {
+                throw new Error("Erro ao buscar ultimosSl: " + resposta.status);
+            }
+            return resposta.json();
+        })
+        .then(resposta => {
+            ultimosSl = resposta
+        })
+        .catch(erro => {
+            console.error(erro.message);
+        });
+}
 
-    const ultimo = slPorSetorMock[0];
-
-    const proximaData = new Date(ultimo.dthr_registro);
-    proximaData.setUTCDate(proximaData.getUTCDate() + 1);
-
-    let proximoValor = Number((ultimo.valor + 0.52).toFixed(2))
-    if (proximoValor > 12.12) proximoValor = 1.2;
-
-    slPorSetorMock.unshift({
-        dthr_registro: proximaData.toISOString(),
-        valor: proximoValor
-    });
-    slPorSetorMock.pop();
+function listarAlertas() {
+    fetch(`/dashboard/listaAlertas`)
+        .then(resposta => {
+            if (!resposta.ok) {
+                throw new Error("Erro ao buscar alertas: " + resposta.status);
+            }
+            return resposta.json();
+        })
+        .then(resposta => {
+            alertas = resposta
+        })
+        .catch(erro => {
+            console.error(erro.message);
+        });
 }
 
 function plotarSlPorSetor() {
@@ -262,48 +391,13 @@ function plotarSlPorSetor() {
     grafSlPorSetor.update()
 }
 
-function buscarUltimoSlPorSetorMock() {
-    if (ultimoSlPorSetor.length == 0) {
-        ultimoSlPorSetor = ultimoSlPorSetorMock
-        alertasPorSl = alertasPorSlMock
-        return
-    }
-
-    for (let i = 0; i < ultimoSlPorSetorMock.length; i++) {
-        const slPorSetor = ultimoSlPorSetorMock[i];
-
-        let proximoValor = Number((slPorSetor.valor + 0.1 + Math.random() * 0.3).toFixed(2));
-
-        let tipoAlerta
-        if (proximoValor >= 10) {
-            tipoAlerta = "crítico"
-        } else if (proximoValor >= 5) {
-            tipoAlerta = "atenção"
-        }
-
-        if (tipoAlerta) {
-            alertasPorSl.push({
-                setor_id: slPorSetor.setor_id,
-                setor_nome: slPorSetor.setor_nome,
-                tipo: tipoAlerta,
-                soiling_loss: slPorSetor.valor,
-                dthr_registro: new Date(Date.now() - Math.random() * 365 * 864e5).toISOString().slice(0, 10)
-            })
-        }
-
-        if (proximoValor > 14.8) proximoValor = 1.2;
-
-        slPorSetor.valor = proximoValor;
-    }
-}
-
-function plotarUltimoSlPorSetor() {
+function plotarultimosSl() {
     const labels = [];
     const data = [];
     const backgroundColor = [];
 
-    for (let i = 0; i < ultimoSlPorSetor.length; i++) {
-        const soilingLoss = ultimoSlPorSetor[i];
+    for (let i = 0; i < ultimosSl.length; i++) {
+        const soilingLoss = ultimosSl[i];
 
         labels.push(soilingLoss.setor_nome);
         data.push(soilingLoss.valor);
@@ -315,11 +409,11 @@ function plotarUltimoSlPorSetor() {
         }
     }
 
-    grafUltimoSlPorSetor.data.labels = labels
-    grafUltimoSlPorSetor.data.datasets[0].data = data
-    grafUltimoSlPorSetor.data.datasets[0].backgroundColor = backgroundColor
+    grafultimosSl.data.labels = labels
+    grafultimosSl.data.datasets[0].data = data
+    grafultimosSl.data.datasets[0].backgroundColor = backgroundColor
 
-    grafUltimoSlPorSetor.update();
+    grafultimosSl.update();
 }
 
 function plotarAlertasPorSetor() {
@@ -337,9 +431,9 @@ function plotarAlertasPorSetor() {
     };
 
     let divAlerta = "";
-    for (let i = 0; i < alertasPorSl.length; i++) {
-        const alertaPorSl = alertasPorSl[i]
-        const tipoAlerta = alertasPorSl[i].tipo
+    for (let i = 0; i < alertas.length; i++) {
+        const alertaPorSl = alertas[i]
+        const tipoAlerta = alertas[i].tipo
         const alerta = tiposAlerta[tipoAlerta]
 
         divAlerta = `
@@ -355,152 +449,22 @@ function plotarAlertasPorSetor() {
     alertas.innerHTML = divAlerta || "<p>Nenhum alerta no momento.</p>";
 }
 
-
-
 function atualizarDashboard() {
+    setorId = selSetor.value
+
     obterDados()
+    buscarSlPorSetor()
+    buscarPotenciaDesperdicada()
+    buscarDiasLimpeza()
     plotarSlPorSetor()
-    plotarUltimoSlPorSetor()
+    plotarultimosSl()
     plotarAlertasPorSetor()
 
-    setTimeout(() => atualizarDashboard(), 2000)
+    setTimeout(() => atualizarDashboard(), 4000)
 }
 
+// FLUXO
+
+selSetor.addEventListener("change", atualizarDashboard);
+buscarSetores()
 atualizarDashboard()
-
-const select = document.getElementById("sel_setor");
-const setores = JSON.parse(sessionStorage.getItem("SETORES"));
-
-for (let i = 0; i < setores.length; i++) {
-  const setor = setores[i];
-  select.innerHTML += `<option value="${setor.id}">Setor ${setor.nome}</option>`;
-}
-
-function buscarSlPorSetor(setorId) {
-  const kpiSoilingAtual = document.getElementById("kpi_soiling_atual");
-  const kpiSoilingPassado = document.getElementById("kpi_soiling_passado");
-
-  fetch(`/dashboard/kpi-bloqueamento/${setorId}`)
-    .then((res) => {
-      if (res.ok) {
-        return res.json().then((json) => {
-          const soilingAtual = json[0][0].soiling_loss_atual;
-          const soilingPassado = json[0][0].soiling_loss_passado;
-
-          if (soilingPassado === null || soilingPassado === 0) {
-            kpiSoilingPassado.innerHTML = "--";
-          }
-          if (soilingAtual === null || soilingAtual === 0) {
-            kpiSoilingAtual.innerHTML = "--";
-          }
-          kpiSoilingPassado.innerHTML = `${soilingPassado}%`;
-          kpiSoilingAtual.innerHTML = `${soilingAtual}%`;
-        });
-      } else {
-        return res.json().then((json) => {
-          console.log(json);
-        });
-      }
-    })
-    .catch((error) => {
-      console.log(error);
-    });
-}
-
-function buscarPotenciaDesperdicada(setorId) {
-  const PR = 0.8
-
-  fetch(`/dashboard/kpi-potencia/${setorId}`)
-    .then((res) => {
-      if (res.ok) {
-        res.json().then((resultado) => {
-          let irrControle = 0;
-          let irrSujeira = 0;
-
-          for (let i = 0; i < resultado.length; i++) {
-            if (resultado[i].tipo_sensor == "controle") {
-              irrControle = resultado[i].irradiancia;
-            } else if (resultado[i].tipo_sensor == "sujeira") {
-              irrSujeira = resultado[i].irradiancia;
-            }
-          }
-
-          const potenciaPlaca = resultado[0].potencia_placa;
-
-          const esperada = (irrControle / 1000) * potenciaPlaca * PR;
-          const real = (irrSujeira / 1000) * potenciaPlaca * PR;
-          const diferencaPotencia = esperada - real
-          const percentual = ((esperada - real) / esperada) * 100;
-
-          potencia_esperada.innerHTML = `${esperada.toFixed(0)} W`;
-          potencia_real.innerHTML = `${real.toFixed(0)} W`;
-          diferenca_potencia.innerHTML = `${diferencaPotencia.toFixed(0)} W`
-          texto_percentual.innerHTML = `${percentual.toFixed(0)}%`;
-        });
-      }
-    })
-    .catch((erro) => {
-      console.log(erro);
-    });
-}
-
-const LIMITE = 10 // % de soiling loss em que a limpeza é recomendada
-
-function buscarDiasLimpeza(setorId) {
-  fetch(`/dashboard/kpi-dias-limpeza/${setorId}`)
-    .then(res => {
-      if (res.ok) {
-        res.json().then(resultado => {
-          if (resultado.length < 2) {
-            dias_limpeza.innerHTML = "--"
-            return
-          }
-
-          const primeira = resultado[0]
-          const ultima = resultado[resultado.length - 1]
-
-          const dataPrimeira = new Date(primeira.dthr_registro)
-          const dataUltima = new Date(ultima.dthr_registro)
-          const diasPassados = (dataUltima - dataPrimeira) / (1000 * 60 * 60 * 24)
-
-          const aumento = ultima.soiling_loss - primeira.soiling_loss
-
-          if (diasPassados < 1 || aumento <= 0) {
-            dias_limpeza.innerHTML = "--"
-            return
-          }
-
-          const taxaPorDia = aumento / diasPassados
-          let diasRestantes = (LIMITE - ultima.soiling_loss) / taxaPorDia
-
-          if (diasRestantes < 0) {
-            diasRestantes = 0
-          }
-
-          // data da limpeza no formato dd/mm/aaaa, sem usar new Date
-          const partes = primeira.dthr_ultima_limpeza.substring(0, 10).split("-")
-          const dataLimpeza = partes[2] + "/" + partes[1] + "/" + partes[0]
-
-          // troque pelos ids do seu HTML
-          dias_limpeza.innerHTML = Math.round(diasRestantes) + " dias"
-          texto_ultima_limpeza.innerHTML = `Calculada desde a última limpeza (${dataLimpeza})`
-        })
-      }
-    })
-    .catch(erro => console.log(erro))
-}
-
-function atualizarKpi() {
-  buscarSlPorSetor(select.value);
-  buscarPotenciaDesperdicada(select.value);
-  buscarDiasLimpeza(select.value)
-}
-
-window.onload = () => {
-  select.addEventListener("change", atualizarKpi);
-  select.addEventListener("change", buscarPotenciaDesperdicada);
-  select.addEventListener("change", buscarDiasLimpeza);
-  atualizarKpi();
-  buscarPotenciaDesperdicada()
-  buscarDiasLimpeza()
-};

@@ -16,23 +16,25 @@ Monitoramento de luminosidade em painéis solares.
 
 A geração de energia em painéis fotovoltaicos é impactada por fatores como irradiância, temperatura e, principalmente, acúmulo de sujeira, que pode reduzir significativamente a potência gerada em relação à nominal. O problema não é a falta de tecnologia, mas a ausência de dados de referência sobre a incidência de luz.
 
-A **Cellara** propõe um protótipo de baixo custo que utiliza um sensor LDR acoplado a um Arduino Uno para monitorar continuamente a luminosidade incidente sobre os painéis, servindo de referência para o gestor da usina. A partir dessa estimativa, caso deseje, o cliente poderá comparar essa informação com os dados reais de energia gerada, podendo evidenciar desvios de desempenho associados ao sombreamento, sujidade ou até mesmo falhas técnicas, atentando-se sobre a necessidade de limpeza ou manutenção antes que a perda se torne significativa.
+A Cellara propõe um sistema de baixo custo que compara dois sensores LDR em cada setor da usina:
 
-##  Objetivos
+Sensor de referência: mantido continuamente limpo;
+Sensor exposto: limpo apenas junto com as placas.
 
-- Captar continuamente a luminosidade incidente sobre os painéis via sensor LDR e Arduino Uno;
+Como ambos recebem a mesma luz, as variações de clima e horário os afetam igualmente, e a diferença entre as leituras indica quanta luz está sendo bloqueada pela sujeira.
 
-- Disponibilizar os resultados em uma aplicação web com dashboard.
+Com esse dado e a potência nominal das placas, o sistema estima a potência desperdiçada e apoia o planejamento das limpezas.
 
-- Oferecer análise da irradiância estimada ao longo de determinado período, para comparação entre períodos e entre setores da usina.
+## Funcionalidades previstas
+ 
+- Captura da luminosidade pelos sensores de referência e exposto;
+- Cálculo do *Soiling Loss* a partir da razão entre as medições;
+- Histórico de acúmulo de sujeira por setor;
+- Estimativa da potência desperdiçada a partir da potência nominal das placas;
+- Recomendação do número de dias até a próxima limpeza, com base na taxa de acúmulo;
+- Alertas de sujeira acumulada ou de limpeza urgente;
+- Dashboard com gráficos e tabelas, comparando períodos e setores da usina.
 
-
-
-
-
-##  Status do projeto
-
- **Em desenvolvimento.** Este é um projeto acadêmico. Ainda não há funcionamento completo, testes ou guia de instalação.
 
 
 

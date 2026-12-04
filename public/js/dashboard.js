@@ -387,6 +387,8 @@ function listarUltimosSl() {
                     continue
                 }
 
+                console.log("---------------------------")
+                console.log(idTipoAlerta + "; " + sl)
                 registrarAlerta(idTipoAlerta, sl)
             }
         })

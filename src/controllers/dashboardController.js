@@ -96,7 +96,7 @@ function registrarAlerta(req, res) {
   const setorId = req.params.setorId
   const tipoAlertaId = req.body.tipoAlertaId
   dashboardModel
-    .registrarAlerta()
+    .registrarAlerta(setorId, tipoAlertaId)
     .then((resultado) => {
       res.status(200).json(resultado);
     })

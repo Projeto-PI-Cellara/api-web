@@ -322,7 +322,7 @@ function buscarDiasLimpeza() {
         .catch(erro => console.log(erro))
 }
 
-function registrarAlerta(idTipoAlerta, sl) {
+function registrarAlerta(tipoAlertaId, sl) {
     if (!MOCKADO) {
         fetch(`/dashboard/registrarAlerta/${sl.setor_id}`, {
             method: "PUT",
@@ -330,7 +330,7 @@ function registrarAlerta(idTipoAlerta, sl) {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                fkTipoAlerta: idTipoAlerta
+                tipoAlertaId: tipoAlertaId
             }),
         })
             .then((resposta) => {

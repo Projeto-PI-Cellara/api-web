@@ -29,4 +29,8 @@ router.get("/listaAlertas", (req, res) => {
   dashboardController.listarAlertas(req, res);
 });
 
+router.put("/registrarAlerta/:setorId", (req, res) => {
+  dashboardController.registrarAlerta(req, res);
+});
+
 module.exports = router;

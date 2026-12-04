@@ -92,11 +92,26 @@ function listarAlertas(req, res) {
     });
 }
 
+function registrarAlerta(req, res) {
+  const setorId = req.params.setorId
+  const tipoAlertaId = req.body.tipoAlertaId
+  dashboardModel
+    .registrarAlerta()
+    .then((resultado) => {
+      res.status(200).json(resultado);
+    })
+    .catch((error) => {
+      console.log(error);
+      res.status(500);
+    });
+}
+
 module.exports = {
   buscarSlPorSetor,
   buscarPotenciaDesperdicada,
   buscarDiasLimpeza,
   listarAlertas,
   listarUltimosSl,
-  listarSlPorSetor
+  listarSlPorSetor,
+  registrarAlerta
 };

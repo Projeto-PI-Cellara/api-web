@@ -48,6 +48,15 @@ function listarAlertas() {
   return database.executar(instrucaoSql);
 }
 
+function registrarAlerta(setorId, tipoAlertaId) {
+  const instrucaoSql = `
+    UPDATE soiling_loss
+    SET fk_tipo_alerta = ${tipoAlertaId}
+    WHERE fk_setor = ${setorId};
+  `;
+  return database.executar(instrucaoSql);
+}
+
 
 module.exports = {
   buscarSlPorSetor,
@@ -55,5 +64,6 @@ module.exports = {
   buscarDiasLimpeza,
   listarSlPorSetor,
   listarUltimosSl,
-  listarAlertas
+  listarAlertas,
+  registrarAlerta
 };

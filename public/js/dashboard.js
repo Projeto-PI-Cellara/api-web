@@ -314,9 +314,8 @@ function buscarDiasLimpeza() {
                         dias_limpeza.innerHTML = `Agora`
                     } else if (diasRestantes >= 9999) {
                         dias_limpeza.innerHTML = `Aguardando novos dados`
-                    } else {
-                        texto_ultima_limpeza.innerHTML = `Calculada desde a última limpeza (${dataLimpeza})`
                     }
+                    texto_ultima_limpeza.innerHTML = `Calculado desde a última limpeza (${dataLimpeza})`
                 })
             }
         })
@@ -418,10 +417,10 @@ function plotarSlPorSetor() {
     const slData = [];
 
     for (let i = slPorSetor.length - 1; i >= 0; i--) {
-        const soilingLoss = slPorSetor[i];
+        const sl = slPorSetor[i];
 
-        labels.push(labelMesData(new Date(soilingLoss.dthr_registro)));
-        slData.push(soilingLoss.valor);
+        labels.push(labelMesData(new Date(sl.dthr_registro)));
+        slData.push(sl.valor);
     }
 
     grafSlPorSetor.data.labels = labels
@@ -485,7 +484,7 @@ function plotarAlertasPorSetor() {
                 <img src="${alerta.imagem}" alt="${tipoAlerta}">
                 <div>
                     <strong>${tipoAlerta.toUpperCase()}</strong> ${alertaPorSl.dthr_registro}<br>
-                    ${alerta.mensagem} <strong>${alertaPorSl.setor_nome}</strong> (${alertaPorSl.soiling_loss}%).
+                    ${alerta.mensagem} <strong>${alertaPorSl.setor_nome}</strong> (${alertaPorSl.sl}%).
                 </div>
             </div>` + divAlerta;
     }

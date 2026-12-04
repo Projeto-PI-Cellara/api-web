@@ -13,6 +13,11 @@ let slPorSetor = []
 let ultimosSl = []
 let alertas = []
 
+function formatarDthr(data) {
+    const partes = data.substring(0, 10).split("-")
+    return partes[2] + "/" + partes[1] + "/" + partes[0]
+}
+
 const grafSlPorSetor = new Chart(graf_sl_por_setor.getContext('2d'), {
     type: 'line',
     data: {
@@ -306,8 +311,7 @@ function buscarDiasLimpeza() {
 
                     let diasRestantes = (LIMITE - todosSl[0].sl) / taxaPorDia
 
-                    const partesDataLimpeza = dthrLimpeza.substring(0, 10).split("-")
-                    const dataLimpeza = partesDataLimpeza[2] + "/" + partesDataLimpeza[1] + "/" + partesDataLimpeza[0]
+                    const dataLimpeza = formatarDthr(dthrLimpeza)
 
                     dias_limpeza.innerHTML = Math.round(diasRestantes) + " dias"
                     if (diasRestantes <= 0) {
@@ -481,14 +485,14 @@ function plotarAlertasPorSetor() {
         }
         const alerta = tiposAlerta[tipoAlerta]
 
-        divAlerta = `
+        divAlerta += `
             <div class="alerta ${alerta.classe}">
                 <img src="${alerta.imagem}" alt="${tipoAlerta}">
                 <div>
-                    <strong>${tipoAlerta.toUpperCase()}</strong> ${alertaPorSl.dthr_registro}<br>
+                    <strong>${tipoAlerta.toUpperCase()}</strong> ${formatarDthr(alertaPorSl.dthr_registro)}<br>
                     ${alerta.mensagem} <strong>${alertaPorSl.setor_nome}</strong> (${alertaPorSl.sl}%).
                 </div>
-            </div>` + divAlerta;
+            </div>`;
     }
 
     div_alertas.innerHTML = divAlerta || "<p>Nenhum alerta no momento.</p>";

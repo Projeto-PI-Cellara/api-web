@@ -20,14 +20,7 @@ function expirar(id) {
 
 function buscar() {
   const instrucaoSql = `
-    SELECT 
-		ca.id AS cod_id, 
-		ca.texto, 
-		e.id AS empresa_id
-    FROM codigo_ativacao ca
-		JOIN usuario u ON u.id = ca.fk_admin
-		JOIN empresa e ON e.id = u.fk_empresa
-    WHERE ca.ativo = true AND u.administrador = true;
+    SELECT * FROM vw_buscar_codigo_ativacao;
   `;
 
   return database.executar(instrucaoSql);

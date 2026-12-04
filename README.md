@@ -7,7 +7,7 @@
 
 Monitoramento de luminosidade em painéis solares.
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
+
 ![Curso](https://img.shields.io/badge/curso-Ci%C3%AAncia%20da%20Computa%C3%A7%C3%A3o-blue)
 ![Hardware](https://img.shields.io/badge/hardware-Arduino%20Uno%20%2B%20LDR-informational)
 
@@ -58,9 +58,6 @@ Como ambos recebem a mesma luz, as variações de clima e horário os afetam igu
 ![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
 ![Trello](https://img.shields.io/badge/Trello-0052CC?style=flat-square&logo=trello&logoColor=white)
 ![Jira](https://img.shields.io/badge/Jira-0052CC?style=flat-square&logo=jira&logoColor=white)
-- Alertas de sujeira acumulada ou de limpeza urgente;
-- Dashboard com gráficos e tabelas, comparando períodos e setores da usina.
-
 
 
 

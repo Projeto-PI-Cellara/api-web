@@ -18,10 +18,14 @@ function formatarData(data) {
     return partes[2] + "/" + partes[1] + "/" + partes[0]
 }
 
-function formatarHora(data) {
-    return data.substring(11, 16) // "14:52"
+function atualizarRelogio() {
+    const agora = new Date()
+    data_dashboard.innerHTML = agora.toLocaleDateString("pt-BR")
+    hora_dashboard.innerHTML = agora.toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit"
+    })
 }
-
 const grafSlPorSetor = new Chart(graf_sl_por_setor.getContext('2d'), {
     type: 'line',
     data: {
@@ -386,9 +390,6 @@ function listarUltimosSl() {
             for (let i = 0; i < setoresUsuario.length; i++) {
                 const sl = respostaUltimosSl[i]
 
-                data_dashboard.innerHTML = formatarData(sl.dthr_registro)
-                hora_dashboard.innerHTML = formatarHora(sl.dthr_registro)
-
                 let idTipoAlerta = 0
                 if (sl.valor >= 10) {
                     idTipoAlerta = 2
@@ -520,6 +521,8 @@ function atualizarDashboard() {
         buscarPotenciaDesperdicada()
         buscarDiasLimpeza()
     }
+
+    atualizarRelogio()
 }
 
 // FLUXO

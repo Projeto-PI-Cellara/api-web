@@ -443,7 +443,7 @@ const ultimosSlMock = [
     { setor_id: 5, setor_nome: 'Setor E', valor: 14.6 }
 ];
 
-function atualizarultimosSlMock() {
+function atualizarUltimosSlMock() {
     if (ultimosSl.length == 0) {
         ultimosSl = ultimosSlMock
         alertas = alertasMock

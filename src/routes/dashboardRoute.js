@@ -21,12 +21,12 @@ router.get("/listaSlPorSetor/:setorId", (req, res) => {
 
 
 router.get("/listaUltimosSl", (req, res) => {
-  dashboardController.listarultimosSl(req, res);
+  dashboardController.listarUltimosSl(req, res);
 });
 
 
 router.get("/listaAlertas", (req, res) => {
-  dashboardController.listaralertas(req, res);
+  dashboardController.listarAlertas(req, res);
 });
 
 module.exports = router;

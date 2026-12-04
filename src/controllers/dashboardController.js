@@ -68,9 +68,9 @@ function listarSlPorSetor(req, res) {
     });
 }
 
-function listarultimosSl(req, res) {
+function listarUltimosSl(req, res) {
   dashboardModel
-    .listarultimosSl()
+    .listarUltimosSl()
     .then((resultado) => {
       res.status(200).json(resultado);
     })
@@ -80,9 +80,9 @@ function listarultimosSl(req, res) {
     });
 }
 
-function listaralertas(req, res) {
+function listarAlertas(req, res) {
   dashboardModel
-    .listaralertas()
+    .listarAlertas()
     .then((resultado) => {
       res.status(200).json(resultado);
     })
@@ -96,7 +96,7 @@ module.exports = {
   buscarSlPorSetor,
   buscarPotenciaDesperdicada,
   buscarDiasLimpeza,
-  listaralertas,
-  listarultimosSl,
+  listarAlertas,
+  listarUltimosSl,
   listarSlPorSetor
 };

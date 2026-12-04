@@ -34,14 +34,14 @@ function listarSlPorSetor(setorId) {
 }
 
 
-function listarultimosSl() {
+function listarUltimosSl() {
   const instrucaoSql = `
     SELECT * FROM vw_ultimos_sl;
   `;
   return database.executar(instrucaoSql)
 }
 
-function listaralertas() {
+function listarAlertas() {
   const instrucaoSql = `  
     SELECT * FROM vw_registro_alertas;
   `;
@@ -54,6 +54,6 @@ module.exports = {
   buscarPotenciaDesperdicada,
   buscarDiasLimpeza,
   listarSlPorSetor,
-  listarultimosSl,
-  listaralertas
+  listarUltimosSl,
+  listarAlertas
 };

@@ -296,6 +296,7 @@ nav {
 
 .topico_corte {
   display: flex;
+  width: 100%;
   flex-direction: column;
   justify-content: center;
   row-gap: 10px;

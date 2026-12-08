@@ -1,4 +1,5 @@
-const ambiente_processo = 'prod';
+//const ambiente_processo = 'prod';
+const ambiente_processo = 'dev';
 
 const caminho_env = ambiente_processo === 'prod' ? '.env' : '.env.dev';
 
